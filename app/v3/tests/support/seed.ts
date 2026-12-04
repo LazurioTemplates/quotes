@@ -17,6 +17,15 @@ export function sampleData(locale: Locale = "cs"): DataSet & { settings: Setting
   return { ...read.data, settings: read.data.settings };
 }
 
+/** The empty start of a language, parsed: what an adopted Module begins with. */
+export function emptyData(locale: Locale = "cs"): DataSet & { settings: Settings } {
+  const read = readDataDirectory(seedDirectory(locale, "empty"));
+  if (read.issues.length > 0 || !read.data.settings) {
+    throw new Error(`invalid empty data: ${JSON.stringify(read.issues)}`);
+  }
+  return { ...read.data, settings: read.data.settings };
+}
+
 /** A new item that passes every rule of the Czech sample. */
 export function newItem(code = "NAB-STOLEK", name = "Odkládací stolek"): Item {
   return {

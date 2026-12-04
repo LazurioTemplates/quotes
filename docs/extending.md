@@ -66,11 +66,17 @@ Run `bun run check` and `bun run build` in `app/v3` before every pull request.
 The App and the quote a customer receives take their look from the
 Organization's design system, the package `design-system`, a dependency of
 `app/v3/package.json` on a released tag. This template depends on
-`github:LazurioTemplates/design-system#v2.0.0`; `bun.lock` records the tag's
+`github:LazurioTemplates/design-system#v3.1.0`; `bun.lock` records the tag's
 commit and the archive's `sha512`, and `bun install --frozen-lockfile`
 installs exactly that. No file of the design system lives in this
 repository, and nothing imports it by a relative path (Module Standard).
 
+- **The App's frame** is the design system's App frame (`.ds-app` in
+  `src/ui/components/Layout.tsx`): a grey column with the module's stone
+  (`src/ui/stone.png`), the App's name and the Organization, the navigation,
+  and the page with a page head. The overview starts with Getting started
+  (`GettingStarted`, the steps of `docs/getting-started.json`) and the deep
+  band; lists are tables in cards with plain states.
 - **The App** imports `design-system/styles.css` once in
   `app/v3/src/ui/main.tsx` and uses the package's React components
   (`design-system/react`): buttons, badges, alerts, tables, fields,
@@ -86,7 +92,7 @@ repository, and nothing imports it by a relative path (Module Standard).
   colour of its own, on a token name the package does not declare, and on a
   copy of the design system in the Module.
 - **A newer release of the design system** is a new tag in the dependency:
-  change `#v2.0.0`, run `bun install` and `bun run check`, read the release's
+  change `#v3.1.0`, run `bun install` and `bun run check`, read the release's
   `CHANGELOG.md`, look at the pages and the print in both languages, and open
   a pull request that names the release.
 - **The Organization's own design system** (an adopted

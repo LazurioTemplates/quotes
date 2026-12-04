@@ -19,12 +19,12 @@ import { QuoteListPage } from "../src/ui/pages/QuoteListPage.tsx";
 import { SettingsPage } from "../src/ui/pages/SettingsPage.tsx";
 import { href, parseRoute } from "../src/ui/routes.ts";
 import { followWriteStatus, statusRetryDelay, WriteContext } from "../src/ui/write.tsx";
-import { sampleData } from "./support/seed.ts";
+import { emptyData, sampleData } from "./support/seed.ts";
 
 const TODAY = "2026-11-06";
 
-function appData(locale: Locale): AppData {
-  const sample = sampleData(locale);
+function appData(locale: Locale, start: "sample" | "empty" = "sample"): AppData {
+  const sample = start === "empty" ? emptyData(locale) : sampleData(locale);
   const stored = <T,>(value: T) => ({ value, revision: "r" });
   return {
     settings: stored(sample.settings),
@@ -122,7 +122,8 @@ describe("pages in Czech", () => {
   const html = pages("cs");
 
   test("the overview, the list and the detail of a quote", () => {
-    expect(html.overview).toContain("Přehled nabídek");
+    expect(html.overview).toContain("Přehled");
+    expect(html.overview).toContain("ds-band");
     expect(html.overview).toContain("Čekají na odpověď");
     expect(html.quotes).toContain("NAB-2026-0002");
     expect(html.detail).toContain("Kontrola před odesláním");
@@ -139,11 +140,43 @@ describe("pages in Czech", () => {
   });
 });
 
+describe("Getting started on the overview", () => {
+  test("an empty start shows every step with its place and its sentence for the agent", () => {
+    const html = render("cs", <OverviewPage data={appData("cs", "empty")} today={TODAY} />);
+    expect(html).toContain("Začínáme s Cenovými nabídkami");
+    expect(html).toContain("0 z 5");
+    for (const step of [
+      "Údaje vaší firmy",
+      "Ceník",
+      "Zákazníci",
+      "První nabídka",
+      "Pošta a agent",
+    ]) {
+      expect(html).toContain(step);
+    }
+    expect(html).toContain('href="#/settings"');
+    expect(html).toContain('data-ds-copy="Nahrál jsem ceník do Souborů.');
+  });
+
+  test("a step ticks itself off by the data, and a finished list does not show", () => {
+    const empty = appData("en", "empty");
+    const one = render(
+      "en",
+      <OverviewPage data={{ ...empty, customers: appData("en").customers }} today={TODAY} />,
+    );
+    expect(one).toContain("1 of 5");
+    expect(render("en", <OverviewPage data={appData("en")} today={TODAY} />)).not.toContain(
+      "Getting started with Quotes",
+    );
+  });
+});
+
 describe("pages in English", () => {
   const html = pages("en");
 
   test("say the same in English", () => {
-    expect(html.overview).toContain("Quotes overview");
+    expect(html.overview).toContain("Overview");
+    expect(html.overview).toContain("Waiting for an answer");
     expect(html.sent).toContain("CZK 55,296.70");
     expect(html.sent).toContain("Edit as a new version");
     expect(html.detail).toContain("Check before sending");

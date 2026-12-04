@@ -61,7 +61,7 @@ skill keeps:
   repository (`<Organization>/quotes-data`, branch `v3`, mounted as `db/`),
   never here.
 - The design system is the package `design-system`, a dependency on a released
-  tag (`github:LazurioTemplates/design-system#v2.0.0`). Never copy its files
+  tag (`github:LazurioTemplates/design-system#v3.1.0`). Never copy its files
   into this repository or import it by a relative path; a newer release is a
   new tag in the dependency ([`docs/extending.md`](docs/extending.md), "The
   look of the App and the quote"). Use its React components and its `--ds-*`

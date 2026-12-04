@@ -224,10 +224,7 @@ export function QuoteEditPage({
             {form.title || t("Bez předmětu", "No subject")}
           </>
         }
-        subtitle={t(
-          "Úpravy se uloží jako koncept. Zákazník je uvidí, až nabídku vytisknete a pošlete.",
-          "Edits are saved as a draft. The customer sees them once you print and send the quote.",
-        )}
+        subtitle={t("Úpravy se uloží jako koncept", "Edits are saved as a draft")}
       />
       <form className="editor" onSubmit={save}>
         <ErrorNotice error={error} />

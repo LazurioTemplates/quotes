@@ -211,7 +211,7 @@ set the Organization's identity:
   design system, change the dependency in `app/v3/package.json` to
   `"design-system": "git+ssh://git@github.com/<Org>/design-system.git#v<version>"`
   and run `bun install` (commit `bun.lock`); otherwise keep
-  `github:LazurioTemplates/design-system#v2.0.0` and tell the person their
+  `github:LazurioTemplates/design-system#v3.1.0` and tell the person their
   quotes print in the example brand until they have their own. A private
   design system may not install in the Module's CI
   (Lazurio/LazurioPlatform#915): when the CI fails at `bun install` for
@@ -278,3 +278,24 @@ last step that stays open until they do it, the access of Teams in Přehled
 Organizace (section 6), the
 Organization's details still left as placeholders, and any request prepared
 for someone with more rights.
+
+### Getting started with the person
+
+Once the data pull request is merged, the overview of the App shows Getting
+started: the steps of [`getting-started.json`](getting-started.json) (your
+company, price list, customers, the first quote, mail and the agent), each
+ticked off by the data. Walk the person through the same steps, in their
+language, one at a time, and only as far as they want now:
+
+1. Say what the step needs, from the step's `text`.
+2. Take what you can from the Organization's own sources (its website, ARES,
+   the files the person uploaded to Files in Lazurio, a supplier's price
+   list). What you cannot find, ask for with the question tool; never invent a
+   company's details, a price, a customer or a quote.
+3. Prepare the change as a draft of the App (or an import with its preview),
+   show it, and publish only on the person's word. An e-mail with a quote
+   stays a draft in the person's mail; sending it is always their step.
+
+The step "Mail and your agent" needs the person's mail connected in Lazurio
+(Integrations); when it is not, send them the link to its card and go on
+with the other steps.

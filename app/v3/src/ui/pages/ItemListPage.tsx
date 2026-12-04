@@ -63,8 +63,8 @@ export function ItemListPage({
       <PageHeader
         title={t("Ceník", "Price list")}
         subtitle={t(
-          "Položky, ze kterých se skládají nabídky. Ceny jsou bez DPH; každá změna ceny se zapíše do historie položky.",
-          "The items quotes are made of. Prices exclude VAT; every change of a price goes into the item's history.",
+          "Ceny bez DPH; každá změna se zapíše do historie položky",
+          "Prices without VAT; every change goes into the item's history",
         )}
         actions={
           canWrite ? (
@@ -79,9 +79,10 @@ export function ItemListPage({
           ) : null
         }
       />
-      <nav className="filters" aria-label={t("Kategorie", "Categories")}>
+      <nav className="ds-chips filters" aria-label={t("Kategorie", "Categories")}>
         <a
-          className={`filter${category === null ? " active" : ""}`}
+          className="ds-chip"
+          aria-current={category === null ? "page" : undefined}
           href={href({ page: "items", category: null })}
         >
           {t("Vše", "All")} ({data.items.filter((entry) => !entry.value.archived).length})
@@ -89,7 +90,8 @@ export function ItemListPage({
         {data.categories.map(({ value }) => (
           <a
             key={value.id}
-            className={`filter${category === value.id ? " active" : ""}`}
+            className="ds-chip"
+            aria-current={category === value.id ? "page" : undefined}
             href={href({ page: "items", category: value.id })}
           >
             {value.name} ({count(value.id)})

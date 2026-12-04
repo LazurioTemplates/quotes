@@ -6,8 +6,13 @@ permission notice that MIT requires.
 
 The look of the App and of the quote document comes from the package
 [LazurioTemplates/design-system](https://github.com/LazurioTemplates/design-system)
-v2.0.0, a dependency (MIT, with its own `NOTICE` and the licenses of the fonts
+v3.1.0, a dependency (MIT, with its own `NOTICE` and the licenses of the fonts
 it carries); none of its files is copied here.
+
+The module's stone in `app/v3/src/ui/stone.png` (the mark beside the App's
+name) is a brand asset of Lazurio and is not licensed under the MIT License.
+It may be used only to mark this module inside Lazurio; a copy used anywhere
+else replaces it with its own mark.
 
 The shape of the App's storage port comes from
 [LazurioTemplates/mission-control](https://github.com/LazurioTemplates/mission-control)

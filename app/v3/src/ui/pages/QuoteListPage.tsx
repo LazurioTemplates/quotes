@@ -35,10 +35,7 @@ export function QuoteListPage({
     <section>
       <PageHeader
         title={t("Nabídky", "Quotes")}
-        subtitle={t(
-          "Poslední verze každé nabídky. Starší verze najdete v detailu nabídky.",
-          "The latest version of every quote. Older versions are in the quote's detail.",
-        )}
+        subtitle={t("Poslední verze každé nabídky", "The latest version of every quote")}
         actions={
           canWrite ? (
             <Button variant="primary" href={href({ page: "new-quote" })}>
@@ -47,9 +44,10 @@ export function QuoteListPage({
           ) : null
         }
       />
-      <nav className="filters" aria-label={t("Stav nabídky", "State of the quote")}>
+      <nav className="ds-chips filters" aria-label={t("Stav nabídky", "State of the quote")}>
         <a
-          className={`filter${status === null ? " active" : ""}`}
+          className="ds-chip"
+          aria-current={status === null ? "page" : undefined}
           href={href({ page: "quotes", status: null })}
         >
           {t("Všechny", "All")} ({latest.length})
@@ -57,7 +55,8 @@ export function QuoteListPage({
         {QUOTE_STATUSES.map((value) => (
           <a
             key={value}
-            className={`filter${status === value ? " active" : ""}`}
+            className="ds-chip"
+            aria-current={status === value ? "page" : undefined}
             href={href({ page: "quotes", status: value })}
           >
             {t.of(STATUS_LABELS[value])} ({count(value)})

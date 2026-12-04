@@ -49,8 +49,8 @@ export function DraftPage({ onChanged }: { onChanged: () => Promise<void> }) {
       <PageHeader
         title={t("Koncept a publikování", "Draft & publish")}
         subtitle={t(
-          "Uložené úpravy jsou koncept. Publikováním je jedním krokem odešlete do datového repozitáře Organizace, kde je uvidí kolegové i jejich agenti. Zákazníkovi se tím nic neposílá.",
-          "Saved edits are a draft. Publishing sends them in one step to the Organization's data repository, where colleagues and their agents see them. Nothing goes to a customer.",
+          "Publikováním uvidí úpravy kolegové; zákazníkovi se nic neposílá",
+          "Publishing shows the edits to your colleagues; nothing goes to a customer",
         )}
       />
       <div className="draft-panel">

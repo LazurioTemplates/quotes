@@ -7,7 +7,8 @@
  */
 const type = (role: string) =>
   `font: var(--ds-type-${role}-weight) var(--ds-type-${role}-size) / var(--ds-type-${role}-leading) var(--ds-type-${role}-font); letter-spacing: var(--ds-type-${role}-tracking);`;
-const caps = `${type("status")} text-transform: uppercase; letter-spacing: 0.03em; color: var(--ds-color-ink-muted);`;
+/** A small label (a party, a column, a section): quiet, never in capitals (as in Lazurio). */
+const caps = `${type("status")} color: var(--ds-color-ink-muted);`;
 
 export const documentCss = `
 @page { size: A4; margin: 14mm 14mm 16mm; }
@@ -16,7 +17,7 @@ html, body { margin: 0; background: var(--ds-color-surface-muted); color: var(--
 body { ${type("meta")} padding: var(--ds-space-32) var(--ds-space-16); }
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--ds-space-12); align-items: center; justify-content: space-between; max-width: 210mm; margin: 0 auto var(--ds-space-16); }
 .toolbar a { color: var(--ds-color-ink); text-decoration-color: var(--ds-color-accent); }
-.toolbar button { ${type("label")} padding: var(--ds-space-8) var(--ds-space-16); border: 0; border-radius: var(--ds-radius-sm); background: var(--ds-color-action); color: var(--ds-color-on-action); cursor: pointer; }
+.toolbar button { ${type("label")} padding: var(--ds-space-8) var(--ds-space-16); border: 0; border-radius: var(--ds-radius-md); background: var(--ds-color-action); color: var(--ds-color-on-action); cursor: pointer; }
 .toolbar .hint { color: var(--ds-color-ink-muted); }
 .toolbar .draft { padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-xs); background: var(--ds-color-warning-soft); color: var(--ds-color-warning); }
 .doc { max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm 15mm; background: var(--ds-color-surface); border: var(--ds-size-border) solid var(--ds-color-line); }

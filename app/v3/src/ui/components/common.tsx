@@ -14,9 +14,14 @@ export const STATUS_TONES: Record<QuoteStatus, Tone> = {
   expired: "warning",
 };
 
+/** The state of a quote as its colour, icon and word, without a fill (as in Lazurio). */
 export function StatusChip({ status }: { status: QuoteStatus }) {
   const t = useT();
-  return <Badge tone={STATUS_TONES[status]}>{t.of(STATUS_LABELS[status])}</Badge>;
+  return (
+    <Badge tone={STATUS_TONES[status]} plain>
+      {t.of(STATUS_LABELS[status])}
+    </Badge>
+  );
 }
 
 const CONTROL_CLASS: Record<string, string> = {
@@ -136,15 +141,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="page-header">
-      <div className="title-row">
-        <div>
-          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-          <h1 className="page-title">{title}</h1>
-        </div>
-        {actions ? <div className="actions">{actions}</div> : null}
+    <header className="ds-page-head page-header">
+      <div className="ds-page-head__text">
+        {eyebrow ? <p className="page-path">{eyebrow}</p> : null}
+        <h1 className="ds-page-head__title page-title">{title}</h1>
+        {subtitle ? <p className="ds-page-head__meta page-subtitle">{subtitle}</p> : null}
       </div>
-      {subtitle ? <p className="page-subtitle">{subtitle}</p> : null}
+      {actions ? <div className="ds-page-head__actions actions">{actions}</div> : null}
     </header>
   );
 }

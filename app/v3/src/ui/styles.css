@@ -56,48 +56,18 @@ h3 {
   font-weight: var(--ds-type-label-weight);
 }
 
-/* Shell: the sidebar with the navigation, and the page. */
-
-.shell {
-  display: grid;
-  grid-template-columns: var(--ds-size-sidebar) minmax(0, 1fr);
-  min-height: 100dvh;
-}
-
-.sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  padding: var(--ds-space-20) var(--ds-space-12);
-  border-right: var(--ds-size-border) solid var(--ds-color-line);
-  background: var(--ds-color-surface);
-}
-
-.sidebar-header {
-  display: grid;
-  gap: var(--ds-space-2);
-  padding: 0 var(--ds-space-8) var(--ds-space-20);
-}
-
-.sidebar-product {
-  font-family: var(--ds-type-title-font);
-  font-size: var(--ds-type-title-size);
-  font-weight: var(--ds-type-title-weight);
-}
-
-.sidebar-context {
-  color: var(--ds-color-ink-muted);
-  font-size: var(--ds-type-meta-size);
+/* Shell: Lazurio's App frame from the design system (.ds-app): the grey
+ * column with the module's stone and the navigation, and the page beside it. */
+.quotes-stone {
+  background: url("./stone.png") center / contain no-repeat;
 }
 
 .content-area {
-  min-width: 0;
-  padding: var(--ds-space-32) clamp(var(--ds-space-16), 4vw, var(--ds-space-48)) var(--ds-space-64);
+  max-width: 1480px;
 }
 
-.page-header {
-  margin-bottom: var(--ds-space-24);
+.content-area > section > .page-header {
+  margin-bottom: var(--ds-space-20);
 }
 
 .title-row,
@@ -119,36 +89,23 @@ h3 {
   justify-content: flex-end;
 }
 
-.eyebrow {
+/* Where a record sits, above its title. */
+.page-path {
   margin: 0 0 var(--ds-space-4);
   color: var(--ds-color-ink-muted);
-  font-size: var(--ds-type-status-size);
-  font-weight: var(--ds-type-status-weight);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.page-title {
-  margin: 0;
-  font-family: var(--ds-type-display-font);
-  font-size: var(--ds-type-display-size);
-  font-weight: var(--ds-type-display-weight);
-  line-height: var(--ds-type-display-leading);
-  letter-spacing: var(--ds-type-display-tracking);
+  font-size: var(--ds-type-meta-size);
 }
 
 .code-title {
   margin-right: var(--ds-space-8);
   color: var(--ds-color-ink-muted);
   font-family: var(--ds-type-mono-font);
-  font-size: 0.8em;
+  font-size: 0.7em;
   font-weight: 400;
 }
 
 .page-subtitle {
   max-width: var(--ds-size-measure);
-  margin: var(--ds-space-4) 0 0;
-  color: var(--ds-color-ink-muted);
 }
 
 .meta-row {
@@ -732,7 +689,7 @@ h3 {
 }
 
 /* Narrow screens: after every rule they narrow. */
-@media (max-width: 900px) {
+@media (max-width: 1023.98px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -755,9 +712,6 @@ h3 {
     white-space: nowrap;
   }
 
-  .content-area {
-    padding: var(--ds-space-20) var(--ds-space-16) var(--ds-space-48);
-  }
 
   .detail-grid,
   .editor-grid,
@@ -790,4 +744,93 @@ h3 {
   margin: 0;
   padding: 0;
   min-width: 0;
+}
+
+/* The overview: Getting started, the deep band and tables in cards. */
+.overview-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-20);
+}
+
+.overview-page > .page-header {
+  margin-bottom: 0;
+}
+
+.overview-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-16);
+  align-items: start;
+}
+
+.overview-table-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  margin: 0;
+  padding: var(--ds-space-12) var(--ds-space-16);
+  font-family: inherit;
+  font-size: var(--ds-type-body-size);
+}
+
+.overview-table-title span {
+  color: var(--ds-color-ink-muted);
+  font-weight: var(--ds-type-meta-weight);
+}
+
+.overview-table-empty {
+  margin: 0;
+  padding: 0 var(--ds-space-16) var(--ds-space-16);
+}
+
+.overview-table td:first-child {
+  width: 100%;
+  max-width: 0;
+}
+
+.overview-table td:not(:first-child) {
+  white-space: nowrap;
+}
+
+.cell-name {
+  display: block;
+  overflow: hidden;
+  color: var(--ds-color-ink);
+  font-weight: var(--ds-type-label-weight);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-sub {
+  display: block;
+  overflow: hidden;
+  color: var(--ds-color-ink-muted);
+  font-size: var(--ds-type-meta-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  color: var(--ds-color-accent);
+  font-weight: var(--ds-type-status-weight);
+  text-decoration: none;
+}
+
+.overview-pricebook .ds-section-head {
+  margin-bottom: var(--ds-space-4);
+}
+
+.overview-pricebook p {
+  margin: 0;
+}
+
+@media (max-width: 1023.98px) {
+  .overview-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
