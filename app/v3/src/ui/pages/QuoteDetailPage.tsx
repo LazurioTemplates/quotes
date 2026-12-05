@@ -1,5 +1,7 @@
-import { Alert, Button, Table } from "design-system/react";
+import { Alert, Badge, Button } from "design-system/react";
 import { useState } from "react";
+import { documentPaperCss } from "../../document/document-css.ts";
+import { QuoteDocument } from "../../document/QuoteDocument.tsx";
 import { calculateQuote } from "../../domain/calculate.ts";
 import { checkQuote, readyToSend } from "../../domain/checks.ts";
 import { localToday } from "../../domain/common.ts";
@@ -11,11 +13,11 @@ import {
   idOfQuote,
   isPastValidity,
   type QuoteAction,
+  STATUS_LABELS,
 } from "../../domain/quote.ts";
 import type { AppData } from "../App.tsx";
 import { api, printUrl } from "../api.ts";
 import { ErrorNotice, PageHeader, StatusChip } from "../components/common.tsx";
-import { Totals } from "../components/Totals.tsx";
 import { useFormat, useLocale, useT } from "../i18n.tsx";
 import { href, navigate } from "../routes.ts";
 import { useCanWrite } from "../write.tsx";
@@ -97,63 +99,71 @@ export function QuoteDetailPage({
     setCopied(true);
   }
 
+  const past = isLatest && isPastValidity(quote, today);
+  const margin = totals.margin;
+  const stateLine = (() => {
+    if (!isLatest) return null;
+    if (quote.status === "draft")
+      return ready
+        ? t("Koncept je připravený k odeslání.", "The draft is ready to go out.")
+        : t("Rozpracovaný koncept.", "A draft in progress.");
+    if (quote.status === "sent" && past)
+      return t(
+        `Platnost skončila ${f.date(quote.valid_until)}. Zákazník se neozval.`,
+        `It expired on ${f.date(quote.valid_until)}. The customer did not answer.`,
+      );
+    if (quote.status === "sent")
+      return t(
+        `Odesláno ${f.date(quote.sent_at)}. Čeká na odpověď do ${f.date(quote.valid_until)}.`,
+        `Sent on ${f.date(quote.sent_at)}. Waiting for an answer until ${f.date(quote.valid_until)}.`,
+      );
+    return null;
+  })();
+  const steps: { status: string; label: string }[] = [
+    { status: "draft", label: t("Koncept", "Draft") },
+    { status: "sent", label: t("Odeslaná", "Sent") },
+    {
+      status: "end",
+      label:
+        quote.status === "rejected" || quote.status === "expired"
+          ? t.of(STATUS_LABELS[quote.status])
+          : t("Přijatá", "Accepted"),
+    },
+  ];
+  const reached = quote.status === "draft" ? 0 : quote.status === "sent" ? 1 : 2;
+  const agentEmail = t(
+    `Připrav v mé poště koncept e-mailu s cenovou nabídkou ${quote.number} pro ${quote.customer.name} a přilož její PDF. Neodesílej ho, nech ho v konceptech.`,
+    `Draft an e-mail in my mail with quote ${quote.number} for ${quote.customer.name} and attach its PDF. Do not send it; leave it in the drafts.`,
+  );
+
   return (
-    <section>
+    <section className="quote-page">
       <PageHeader
-        eyebrow={t(
-          `Nabídka · verze ${quote.version} z ${versions.length}`,
-          `Quote · version ${quote.version} of ${versions.length}`,
-        )}
-        title={
+        eyebrow={
           <>
-            <span className="code-title">{quote.number}</span> {quote.title}
+            <a href={href({ page: "quotes", status: null })}>{t("Nabídky", "Quotes")}</a> /{" "}
+            <span className="code-link">{quote.number}</span> ·{" "}
+            {t(
+              `verze ${quote.version} z ${versions.length}`,
+              `version ${quote.version} of ${versions.length}`,
+            )}
           </>
         }
+        title={quote.title}
+        subtitle={`${quote.customer.name} · ${money(totals.payable)} ${t("s DPH", "incl. VAT")}`}
         actions={
           <>
             <Button variant="secondary" href={printUrl(id)} icon="page">
               {t("Tisk a PDF", "Print and PDF")}
             </Button>
             {canWrite && quote.status === "draft" ? (
-              <Button variant="primary" href={href({ page: "edit-quote", id })}>
+              <Button variant="primary" icon="edit-pencil" href={href({ page: "edit-quote", id })}>
                 {t("Upravit", "Edit")}
-              </Button>
-            ) : null}
-            {canWrite && isLatest && canCreateVersion(quote) ? (
-              <Button
-                variant="secondary"
-                type="button"
-                disabled={busy}
-                onClick={() => run(() => api.newVersion(id))}
-              >
-                {t("Upravit jako novou verzi", "Edit as a new version")}
               </Button>
             ) : null}
           </>
         }
       />
-      <div className="meta-row">
-        <StatusChip status={quote.status} />
-        <span>
-          <a href={href({ page: "customer", id: quote.customer.id })}>{quote.customer.name}</a>
-        </span>
-        <span className="muted">
-          {t("Vystaveno", "Issued")} {f.date(quote.issue_date)}
-        </span>
-        <span className="muted">
-          {t("Platí do", "Valid until")} {f.date(quote.valid_until)}
-        </span>
-        {quote.sent_at ? (
-          <span className="muted">
-            {t("Odesláno", "Sent")} {f.date(quote.sent_at)}
-          </span>
-        ) : null}
-        {quote.prepared_by ? (
-          <span className="muted">
-            {t("Vypracoval(a)", "Prepared by")} {quote.prepared_by}
-          </span>
-        ) : null}
-      </div>
 
       <ErrorNotice error={error} />
       {!isLatest && latest ? (
@@ -165,119 +175,52 @@ export function QuoteDetailPage({
           .
         </Alert>
       ) : null}
-      {isLatest && isPastValidity(quote, today) ? (
-        <Alert tone="warning" locale={locale}>
-          {t(
-            `Platnost skončila ${f.date(quote.valid_until)} a zákazník se neozval. Označte nabídku jako propadlou, nebo z ní vytvořte novou verzi.`,
-            `The quote expired on ${f.date(quote.valid_until)} without an answer. Mark it as expired, or create a new version of it.`,
-          )}
-        </Alert>
-      ) : null}
 
       <div className="quote-layout">
-        <div>
-          <Table id="quote-lines" caption={t("Položky nabídky", "Lines of the quote")} hideCaption>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>{t("Položka", "Item")}</th>
-                <th className="ds-table__num">{t("Množství", "Quantity")}</th>
-                <th className="ds-table__num">{t("Cena za MJ", "Unit price")}</th>
-                <th className="ds-table__num">{t("Sleva", "Discount")}</th>
-                <th className="ds-table__num">{t("DPH", "VAT")}</th>
-                <th className="ds-table__num">{t("Bez DPH", "Excl. VAT")}</th>
-                <th className="ds-table__num">{t("Marže", "Margin")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {quote.lines.map((line, index) => {
-                const amounts = totals.lines[index];
-                const margin =
-                  amounts && amounts.cost !== null ? amounts.base - amounts.cost : null;
-                return (
-                  <tr key={line.id} className={line.to_check ? "row-warning" : undefined}>
-                    <td className="muted">{index + 1}</td>
-                    <td>
-                      <div>{line.name}</div>
-                      <div className="muted small">
-                        {line.item_code ? (
-                          <a href={href({ page: "item", code: line.item_code })}>
-                            {line.item_code}
-                          </a>
-                        ) : (
-                          t("mimo ceník", "not in the price list")
-                        )}
-                        {line.description ? ` · ${line.description}` : ""}
-                      </div>
-                      {line.to_check ? (
-                        <div className="warning small">⚠ {line.to_check}</div>
-                      ) : null}
-                    </td>
-                    <td className="ds-table__num">
-                      {f.number(line.quantity)} {line.unit}
-                    </td>
-                    <td className="ds-table__num">{money(line.unit_price)}</td>
-                    <td className="ds-table__num">
-                      {line.discount_percent ? f.percent(line.discount_percent) : ""}
-                    </td>
-                    <td className="ds-table__num">{f.percent(line.vat_percent)}</td>
-                    <td className="ds-table__num">{money(amounts?.net ?? 0)}</td>
-                    <td
-                      className={`ds-table__num ${margin !== null && margin < 0 ? "danger" : "muted"}`}
-                    >
-                      {margin === null ? "" : money(margin)}
-                    </td>
-                  </tr>
-                );
-              })}
-              {quote.lines.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="muted">
-                    {t("Nabídka zatím nemá žádnou položku.", "The quote has no line yet.")}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </Table>
-          <Totals
-            totals={totals}
-            currency={quote.currency}
-            discountPercent={quote.discount_percent}
-          />
-          {quote.introduction || quote.terms || quote.internal_note ? (
-            <article className="ds-card">
-              {quote.introduction ? (
-                <>
-                  <h3>{t("Úvodní text", "Introduction")}</h3>
-                  <p className="pre">{quote.introduction}</p>
-                </>
-              ) : null}
-              {quote.terms ? (
-                <>
-                  <h3>{t("Podmínky", "Terms")}</h3>
-                  <p className="pre">{quote.terms}</p>
-                </>
-              ) : null}
-              {quote.internal_note ? (
-                <>
-                  <h3>{t("Interní poznámka", "Internal note")}</h3>
-                  <p className="pre muted">{quote.internal_note}</p>
-                </>
-              ) : null}
-            </article>
-          ) : null}
+        <div className="quote-stage">
+          <style>{documentPaperCss}</style>
+          <div className="quote-paper">
+            <QuoteDocument quote={quote} settings={settings} locale={locale} />
+          </div>
         </div>
 
-        <aside className="aside">
-          {canWrite && actions.length > 0 ? (
-            <article className="ds-card">
-              <h2>{t("Stav nabídky", "State of the quote")}</h2>
-              <div className="stack">
+        <aside className="quote-rail">
+          <article className="rail-card">
+            <ol className="quote-steps" aria-label={t("Stav nabídky", "State of the quote")}>
+              {steps.map((step, index) => (
+                <li
+                  key={step.status}
+                  className={index < reached ? "is-done" : index === reached ? "is-now" : undefined}
+                  aria-current={index === reached ? "step" : undefined}
+                >
+                  {step.label}
+                </li>
+              ))}
+            </ol>
+            {stateLine ? (
+              past ? (
+                <Badge tone="warning" plain>
+                  {stateLine}
+                </Badge>
+              ) : (
+                <p className="rail-text">{stateLine}</p>
+              )
+            ) : null}
+            {canWrite && (actions.length > 0 || (isLatest && canCreateVersion(quote))) ? (
+              <div className="rail-actions">
+                {past && canCreateVersion(quote) ? (
+                  <Button
+                    variant="primary"
+                    disabled={busy}
+                    onClick={() => run(() => api.newVersion(id))}
+                  >
+                    {t("Nová verze", "New version")}
+                  </Button>
+                ) : null}
                 {actions.map((action) => (
                   <Button
                     key={action}
-                    variant={action === "send" ? "primary" : "secondary"}
-                    block
+                    variant={actionVariant(action, past)}
                     busy={busy}
                     disabled={action === "send" && !ready}
                     onClick={() => act(action)}
@@ -285,36 +228,41 @@ export function QuoteDetailPage({
                     {t.of(ACTION_LABELS[action])}
                   </Button>
                 ))}
+                {!past && isLatest && canCreateVersion(quote) ? (
+                  <Button
+                    variant="quiet"
+                    disabled={busy}
+                    onClick={() => run(() => api.newVersion(id))}
+                  >
+                    {t("Upravit jako novou verzi", "Edit as a new version")}
+                  </Button>
+                ) : null}
               </div>
-              {actions.includes("send") ? (
-                <p className="small muted">
-                  {t(
-                    "Aplikace nabídku neposílá. Pošlete ji zákazníkovi sami (PDF a text níže) a pak ji tady označte jako odeslanou; tím se tato verze uzamkne.",
-                    "The App does not send the quote. Send it to the customer yourself (the PDF and the text below), then mark it as sent here; this locks the version.",
-                  )}
-                </p>
-              ) : null}
-            </article>
-          ) : null}
+            ) : null}
+            {actions.includes("send") ? (
+              <p className="rail-note">
+                {t(
+                  "Nabídku pošlete zákazníkovi sami; označením se verze uzamkne.",
+                  "You send the quote yourself; marking it locks the version.",
+                )}
+              </p>
+            ) : null}
+          </article>
 
           {quote.status === "draft" ? (
-            <article className="ds-card">
-              <h2>{t("Kontrola před odesláním", "Check before sending")}</h2>
+            <article className="rail-card">
+              <h2 className="rail-title">{t("Kontrola před odesláním", "Check before sending")}</h2>
               {issues.length === 0 ? (
-                <p className="ok">
+                <Badge tone="success" plain>
                   {t("Nabídka je připravená k odeslání.", "The quote is ready to go out.")}
-                </p>
+                </Badge>
               ) : (
-                <ul className="issues">
+                <ul className="rail-checks">
                   {issues.map((issue) => (
-                    <li
-                      key={`${issue.code}:${issue.line ?? ""}`}
-                      className={`issue issue-${issue.severity}`}
-                    >
-                      <span className="issue-mark">
-                        {issue.severity === "error" ? t("Chyba", "Error") : t("Pozor", "Warning")}
-                      </span>{" "}
-                      {issue.message}
+                    <li key={`${issue.code}:${issue.line ?? ""}`}>
+                      <Badge tone={issue.severity === "error" ? "danger" : "warning"} plain>
+                        {issue.message}
+                      </Badge>
                     </li>
                   ))}
                 </ul>
@@ -322,39 +270,79 @@ export function QuoteDetailPage({
             </article>
           ) : null}
 
-          <article className="ds-card">
-            <h2>{t("E-mail pro zákazníka", "E-mail for the customer")}</h2>
-            <p className="small muted">
-              {t("Komu", "To")}:{" "}
-              {email.to ?? t("zákazník nemá e-mail", "the customer has no e-mail")} ·{" "}
-              {t("příloha", "attachment")} {email.attachment}
+          <article className="rail-card">
+            <h2 className="rail-title">{t("E-mail pro zákazníka", "E-mail for the customer")}</h2>
+            <p className="rail-text">
+              {email.to ?? t("Zákazník nemá e-mail.", "The customer has no e-mail.")} ·{" "}
+              {email.attachment}
             </p>
-            <p className="email-subject">{email.subject}</p>
-            <p className="pre email-body">{email.body}</p>
-            <Button variant="secondary" type="button" onClick={copyEmail}>
-              {copied ? t("Zkopírováno", "Copied") : t("Zkopírovat text", "Copy the text")}
-            </Button>
+            <details className="rail-email">
+              <summary>{email.subject}</summary>
+              <p className="pre">{email.body}</p>
+            </details>
+            <div className="rail-actions rail-actions--row">
+              <Button size="sm" icon="copy" onClick={copyEmail}>
+                {copied ? t("Zkopírováno", "Copied") : t("Zkopírovat text", "Copy the text")}
+              </Button>
+              <Button
+                size="sm"
+                icon="copy"
+                className="ds-start__prompt"
+                data-ds-copy={agentEmail}
+                onClick={() => navigator.clipboard?.writeText(agentEmail).catch(() => {})}
+              >
+                {t("Zadat agentovi", "Ask your agent")}
+              </Button>
+            </div>
           </article>
 
-          <article className="ds-card">
-            <h2>{t("Verze", "Versions")}</h2>
-            <ul className="versions">
-              {versions.map((version) => (
-                <li key={version.version}>
-                  <a href={href({ page: "quote", id: idOfQuote(version) })}>
-                    {t("Verze", "Version")} {version.version}
-                  </a>{" "}
-                  <StatusChip status={version.status} />{" "}
-                  <span className="muted small">{f.date(version.issue_date)}</span>
-                  {version.version === quote.version ? (
-                    <span className="muted small"> · {t("zobrazená", "shown")}</span>
-                  ) : null}
-                </li>
-              ))}
+          {margin || quote.internal_note ? (
+            <article className="rail-card">
+              <h2 className="rail-title">{t("Jen pro vás", "Only for you")}</h2>
+              {margin ? (
+                <dl className="rail-facts">
+                  <dt>{t("Marže", "Margin")}</dt>
+                  <dd className={margin.amount < 0 ? "danger" : undefined}>
+                    <b>{money(margin.amount)}</b> · {f.percent(margin.percent)}
+                  </dd>
+                </dl>
+              ) : null}
+              {quote.internal_note ? <p className="rail-text pre">{quote.internal_note}</p> : null}
+            </article>
+          ) : null}
+
+          <article className="rail-card">
+            <h2 className="rail-title">{t("Verze", "Versions")}</h2>
+            <ul className="rail-versions">
+              {versions
+                .slice()
+                .reverse()
+                .map((version) => (
+                  <li key={version.version}>
+                    <a href={href({ page: "quote", id: idOfQuote(version) })}>
+                      {t("Verze", "Version")} {version.version}
+                      {version.version === quote.version ? ` · ${t("zobrazená", "shown")}` : ""}
+                    </a>
+                    <StatusChip status={version.status} />
+                  </li>
+                ))}
             </ul>
           </article>
         </aside>
       </div>
     </section>
   );
+}
+
+/**
+ * One action leads, as in invoicing tools: sending a draft, the customer's
+ * yes on a quote that is out, a new version once it expired. The rest stay
+ * quieter.
+ */
+function actionVariant(action: QuoteAction, past: boolean): "primary" | "secondary" | "quiet" {
+  if (action === "send") return "primary";
+  if (past) return action === "expire" ? "secondary" : "quiet";
+  if (action === "accept") return "primary";
+  if (action === "reject") return "secondary";
+  return "quiet";
 }

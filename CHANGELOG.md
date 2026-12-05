@@ -21,11 +21,26 @@ Organization on 0.4.0 takes the release as a merge, without a migration.
 - **The overview** shows what waits for the customer in the deep band with
   the drafts and the accepted quotes, and the quotes past their validity,
   waiting and in progress as tables.
+- **The list of quotes** shows how much money is in each state (tiles that
+  filter the list), searches customers, subjects and numbers, and leads each
+  row with the customer and the subject; the validity says what happens
+  ("ended 11 Nov").
+- **A quote** is the document the customer gets, beside its state: the steps
+  draft, sent, accepted, one leading action for the state (send, the
+  customer's answer, or a new version once it expired), the e-mail for the
+  customer with a sentence for your agent, the margin only for you and the
+  versions.
+- **Editing a quote**: the lines are one table (item, quantity, unit, unit
+  price, discount, VAT, total) with the price list search under it; save and
+  drop sit in the page head, the totals beside the table.
 - **Lists** filter by chips; a quote's state is its colour, icon and word
   without a fill. Shorter lines under the titles; no label in capitals.
+- **The module's stone** is the price list's, so Quotes and Deals do not look
+  alike in Apps.
 - **Changes waiting to be published** are a blue bar above every page.
 - **The quote document** keeps its look; its small labels (the parties, the
-  columns, the sections) are no longer set in capitals.
+  columns, the sections) are no longer set in capitals, and the totals stand
+  under the VAT table instead of beside it, where they could overlap.
 
 ### For whoever takes it
 

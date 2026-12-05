@@ -46,11 +46,11 @@ body { ${type("meta")} padding: var(--ds-space-32) var(--ds-space-16); }
 .doc-table:not(.doc-vat) td:nth-child(2) { width: 40%; }
 .doc-line-name { font-weight: var(--ds-type-label-weight); }
 .doc-line-detail { color: var(--ds-color-ink-muted); }
-.doc-summary { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: var(--ds-space-32); margin-top: var(--ds-space-16); break-inside: avoid; }
+.doc-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-16); margin-top: var(--ds-space-16); break-inside: avoid; }
 .doc-vat { margin-top: 0; }
 .doc-vat th, .doc-vat td { padding: var(--ds-space-4) var(--ds-space-8); }
 .doc-vat td { white-space: nowrap; }
-.doc-sum { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--ds-space-4) var(--ds-space-16); font-variant-numeric: tabular-nums; }
+.doc-sum { justify-self: end; min-width: 55%; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--ds-space-4) var(--ds-space-16); font-variant-numeric: tabular-nums; }
 .doc-sum dt { color: var(--ds-color-ink-muted); white-space: nowrap; }
 .doc-sum dd { margin: 0; text-align: right; white-space: nowrap; }
 .doc-sum .doc-payable { padding-top: var(--ds-space-8); margin-top: var(--ds-space-4); border-top: var(--ds-size-indicator) solid var(--ds-color-ink); ${type("title")} color: var(--ds-color-ink); }
@@ -64,3 +64,13 @@ body { ${type("meta")} padding: var(--ds-space-32) var(--ds-space-16); }
   .doc { max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; }
 }
 `;
+
+/**
+ * Only the document's own rules (`.doc…`), for showing the quote inside the
+ * App beside its state; the page, the toolbar and the paper size stay the
+ * print page's.
+ */
+export const documentPaperCss = documentCss
+  .split("\n")
+  .filter((line) => line.startsWith(".doc"))
+  .join("\n");

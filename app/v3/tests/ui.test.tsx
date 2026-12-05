@@ -140,6 +140,23 @@ describe("pages in Czech", () => {
   });
 });
 
+describe("a quote as a document beside its state", () => {
+  test("the detail shows the document the customer gets and the next step", () => {
+    const html = pages("cs");
+    expect(html.sent).toContain('class="doc"');
+    expect(html.sent).toContain("quote-steps");
+    expect(html.sent).toContain("E-mail pro zákazníka");
+    expect(html.sent).toContain("Upravit jako novou verzi");
+  });
+
+  test("the list sums the money in each state and leads with the customer", () => {
+    const html = pages("cs");
+    expect(html.quotes).toContain("status-tile");
+    expect(html.quotes).toContain("Zákazník a předmět");
+    expect(html.quotes).toContain('aria-current="page"');
+  });
+});
+
 describe("Getting started on the overview", () => {
   test("an empty start shows every step with its place and its sentence for the agent", () => {
     const html = render("cs", <OverviewPage data={appData("cs", "empty")} today={TODAY} />);
