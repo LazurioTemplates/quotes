@@ -43,8 +43,8 @@ export function NewQuotePage({
       <PageHeader
         title={t("Nová nabídka", "New quote")}
         subtitle={t(
-          "Vyberte zákazníka a napište, čeho se nabídka týká. Číslo přidělí aplikace podle formátu z Nastavení; položky doplníte v dalším kroku.",
-          "Choose the customer and say what the quote is about. The App gives it the next number in the format of Settings; the lines come in the next step.",
+          "Číslo přidělí aplikace; položky doplníte v dalším kroku",
+          "The App gives the number; you add the items in the next step",
         )}
       />
       {data.customers.length === 0 ? (

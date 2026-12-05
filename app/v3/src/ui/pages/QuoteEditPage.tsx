@@ -1,4 +1,4 @@
-import { Button } from "design-system/react";
+import { Badge, Button } from "design-system/react";
 import { useMemo, useState } from "react";
 import { calculateQuote } from "../../domain/calculate.ts";
 import type { Item } from "../../domain/catalog.ts";
@@ -217,19 +217,27 @@ export function QuoteEditPage({
   return (
     <section>
       <PageHeader
-        eyebrow={t(`Koncept · verze ${form.version}`, `Draft · version ${form.version}`)}
-        title={
+        eyebrow={
           <>
-            <span className="code-title">{form.number}</span>{" "}
-            {form.title || t("Bez předmětu", "No subject")}
+            <a href={href({ page: "quotes", status: null })}>{t("Nabídky", "Quotes")}</a> /{" "}
+            <span className="code-link">{form.number}</span> ·{" "}
+            {t(`koncept, verze ${form.version}`, `draft, version ${form.version}`)}
           </>
         }
-        subtitle={t(
-          "Úpravy se uloží jako koncept. Zákazník je uvidí, až nabídku vytisknete a pošlete.",
-          "Edits are saved as a draft. The customer sees them once you print and send the quote.",
-        )}
+        title={form.title || t("Bez předmětu", "No subject")}
+        subtitle={t("Úpravy se uloží jako koncept", "Edits are saved as a draft")}
+        actions={
+          <>
+            <Button variant="secondary" href={href({ page: "quote", id })}>
+              {t("Zahodit úpravy", "Drop the edits")}
+            </Button>
+            <Button variant="primary" type="submit" form="quote-editor" disabled={busy || invalid}>
+              {t("Uložit koncept", "Save the draft")}
+            </Button>
+          </>
+        }
       />
-      <form className="editor" onSubmit={save}>
+      <form className="editor" id="quote-editor" onSubmit={save}>
         <ErrorNotice error={error} />
         <div className="editor-grid">
           <div className="editor-main">
@@ -285,89 +293,153 @@ export function QuoteEditPage({
               </div>
             </article>
 
-            <article className="ds-card">
-              <div className="panel-head">
-                <h2>{t("Položky (ceny bez DPH)", "Lines (prices excl. VAT)")}</h2>
-                <Button variant="secondary" type="button" onClick={addFree}>
-                  {t("Přidat řádek mimo ceník", "Add a line outside the price list")}
-                </Button>
-              </div>
-              <div className="item-search">
-                <input
-                  className="ds-input"
-                  type="search"
-                  placeholder={t(
-                    "Přidat z ceníku: hledejte kód nebo název (aspoň 2 znaky)",
-                    "Add from the price list: search a code or a name (2 characters at least)",
-                  )}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  aria-label={t("Hledat v ceníku", "Search the price list")}
-                />
-                {found.length > 0 ? (
-                  <ul className="search-results">
-                    {found.map((item) => (
-                      <li key={item.code}>
-                        <button
-                          type="button"
-                          className="search-result"
-                          onClick={() => addItem(item)}
-                        >
-                          <span className="code-link">{item.code}</span>
-                          <span>{item.name}</span>
-                          <span className="num">
-                            {f.money(item.sale_price, settings.currency)} / {item.unit}
+            <article className="lines-card">
+              <table className="lines-table">
+                <caption className="ds-visually-hidden">
+                  {t("Položky (ceny bez DPH)", "Lines (prices excl. VAT)")}
+                </caption>
+                <thead>
+                  <tr>
+                    <th className="lines-pos">#</th>
+                    <th>{t("Položka", "Item")}</th>
+                    <th className="lines-num">{t("Množství", "Quantity")}</th>
+                    <th className="lines-unit">{t("MJ", "Unit")}</th>
+                    <th className="lines-price">{t("Cena/MJ", "Unit price")}</th>
+                    <th className="lines-pct">{t("Sleva %", "Discount %")}</th>
+                    <th className="lines-vat">{t("DPH", "VAT")}</th>
+                    <th className="lines-total">{t("Bez DPH", "Excl. VAT")}</th>
+                    <th className="lines-tools">
+                      <span className="ds-visually-hidden">{t("Úpravy", "Edits")}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {form.lines.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="muted lines-empty">
+                        {t(
+                          "Zatím žádná položka. Přidejte ji z ceníku nebo jako řádek mimo ceník.",
+                          "No line yet. Add one from the price list or as a line outside it.",
+                        )}
+                      </td>
+                    </tr>
+                  ) : null}
+                  {form.lines.map((line, index) => {
+                    const parsed = lines[index];
+                    const lineTexts = texts[line.id] ?? textsOf(line, locale);
+                    const amounts = totals.lines[index];
+                    const problems = Object.values(parsed?.problems ?? {}).filter(Boolean);
+                    const name = (field: string) => `${field} ${index + 1}`;
+                    return (
+                      <tr key={line.id} className={line.to_check ? "is-warning" : undefined}>
+                        <td className="lines-pos muted">{index + 1}</td>
+                        <td>
+                          <input
+                            className="ds-input lines-input"
+                            aria-label={name(t("Název", "Name"))}
+                            value={line.name}
+                            onChange={(event) => updateLine(line.id, { name: event.target.value })}
+                          />
+                          <span className="lines-code">
+                            {line.item_code ?? t("mimo ceník", "outside the price list")}
                           </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : query.length >= 2 ? (
-                  <p className="small muted">
-                    {t(
-                      "V ceníku nic takového není. Přidejte řádek mimo ceník, nebo položku nejdřív",
-                      "Nothing like that is in the price list. Add a line outside it, or first",
-                    )}{" "}
-                    <a href={href({ page: "new-item" })}>
-                      {t("založte v ceníku", "create the item in the price list")}
-                    </a>
-                    .
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="line-editor">
-                {form.lines.length === 0 ? (
-                  <p className="muted">
-                    {t(
-                      "Zatím žádná položka. Přidejte ji z ceníku nebo jako řádek mimo ceník.",
-                      "No line yet. Add one from the price list or as a line outside it.",
-                    )}
-                  </p>
-                ) : null}
-                {form.lines.map((line, index) => {
-                  const parsed = lines[index];
-                  const lineTexts = texts[line.id] ?? textsOf(line, locale);
-                  const amounts = totals.lines[index];
-                  return (
-                    <div key={line.id} className={`line${line.to_check ? " line-warning" : ""}`}>
-                      <div className="line-head">
-                        <span className="muted small">
-                          {index + 1}.{" "}
-                          {line.item_code
-                            ? t(
-                                `z ceníku · ${line.item_code}`,
-                                `from the price list · ${line.item_code}`,
-                              )
-                            : t("mimo ceník", "outside the price list")}
-                        </span>
-                        <span className="line-tools">
+                          {line.to_check ? (
+                            <span className="lines-check">
+                              <Badge tone="warning" plain>
+                                {line.to_check}
+                              </Badge>
+                              <Button
+                                variant="quiet"
+                                size="sm"
+                                type="button"
+                                onClick={() => updateLine(line.id, { to_check: undefined })}
+                              >
+                                {t("Vyřešeno", "Resolved")}
+                              </Button>
+                            </span>
+                          ) : null}
+                          {problems.length > 0 ? (
+                            <span className="lines-error">{problems.join(" · ")}</span>
+                          ) : null}
+                        </td>
+                        <td className="lines-num">
+                          <input
+                            className="ds-input lines-input lines-input--num"
+                            inputMode="decimal"
+                            aria-label={name(t("Množství", "Quantity"))}
+                            aria-invalid={parsed?.problems.quantity ? true : undefined}
+                            value={lineTexts.quantity}
+                            onChange={(event) =>
+                              updateText(line.id, "quantity", event.target.value)
+                            }
+                          />
+                        </td>
+                        <td className="lines-unit">
+                          <input
+                            className="ds-input lines-input"
+                            aria-label={name(t("MJ", "Unit"))}
+                            value={line.unit}
+                            onChange={(event) => updateLine(line.id, { unit: event.target.value })}
+                          />
+                        </td>
+                        <td className="lines-price">
+                          <input
+                            className="ds-input lines-input lines-input--num"
+                            inputMode="decimal"
+                            aria-label={name(t("Cena za MJ", "Unit price"))}
+                            aria-invalid={parsed?.problems.unit_price ? true : undefined}
+                            value={lineTexts.unit_price}
+                            onChange={(event) =>
+                              updateText(line.id, "unit_price", event.target.value)
+                            }
+                          />
+                        </td>
+                        <td className="lines-pct">
+                          <input
+                            className="ds-input lines-input lines-input--num"
+                            inputMode="decimal"
+                            placeholder="0"
+                            aria-label={name(t("Sleva %", "Discount %"))}
+                            aria-invalid={parsed?.problems.discount ? true : undefined}
+                            value={lineTexts.discount}
+                            onChange={(event) =>
+                              updateText(line.id, "discount", event.target.value)
+                            }
+                          />
+                        </td>
+                        <td className="lines-vat">
+                          <div className="ds-select-wrap">
+                            <select
+                              className="ds-select lines-input"
+                              aria-label={name(t("DPH", "VAT"))}
+                              value={line.vat_percent}
+                              onChange={(event) =>
+                                updateLine(line.id, { vat_percent: Number(event.target.value) })
+                              }
+                            >
+                              {rates.map((rate) => (
+                                <option key={rate.id} value={rate.percent}>
+                                  {f.percent(rate.percent)}
+                                </option>
+                              ))}
+                              {rates.some((rate) => rate.percent === line.vat_percent) ? null : (
+                                <option value={line.vat_percent}>
+                                  {f.percent(line.vat_percent)}
+                                </option>
+                              )}
+                            </select>
+                          </div>
+                        </td>
+                        <td className="lines-total">
+                          <strong>{f.money(amounts?.net ?? 0, form.currency)}</strong>
+                        </td>
+                        <td className="lines-tools">
                           <Button
                             variant="quiet"
                             size="sm"
                             icon="nav-arrow-up"
                             iconOnly
-                            label={t("Posunout nahoru", "Move up")}
+                            label={name(t("Posunout nahoru", "Move up"))}
                             disabled={index === 0}
                             onClick={() => moveLine(index, -1)}
                           />
@@ -376,7 +448,7 @@ export function QuoteEditPage({
                             size="sm"
                             icon="nav-arrow-down"
                             iconOnly
-                            label={t("Posunout dolů", "Move down")}
+                            label={name(t("Posunout dolů", "Move down"))}
                             disabled={index === form.lines.length - 1}
                             onClick={() => moveLine(index, 1)}
                           />
@@ -384,98 +456,59 @@ export function QuoteEditPage({
                             variant="quiet"
                             size="sm"
                             icon="trash"
+                            iconOnly
+                            label={name(t("Odebrat", "Remove"))}
                             onClick={() => removeLine(line.id)}
-                          >
-                            {t("Odebrat", "Remove")}
-                          </Button>
-                        </span>
-                      </div>
-                      {line.to_check ? (
-                        <div className="line-check">
-                          <span>⚠ {line.to_check}</span>
-                          <Button
-                            variant="quiet"
-                            size="sm"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <div className="lines-add">
+                <div className="item-search">
+                  <input
+                    className="ds-input"
+                    type="search"
+                    placeholder={t(
+                      "Přidat z ceníku: kód nebo název",
+                      "Add from the price list: a code or a name",
+                    )}
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    aria-label={t("Hledat v ceníku", "Search the price list")}
+                  />
+                  {found.length > 0 ? (
+                    <ul className="search-results">
+                      {found.map((item) => (
+                        <li key={item.code}>
+                          <button
                             type="button"
-                            onClick={() => updateLine(line.id, { to_check: undefined })}
+                            className="search-result"
+                            onClick={() => addItem(item)}
                           >
-                            {t("Vyřešeno", "Resolved")}
-                          </Button>
-                        </div>
-                      ) : null}
-                      <div className="line-fields">
-                        <Field label={t("Název", "Name")} wide>
-                          <input
-                            value={line.name}
-                            onChange={(event) => updateLine(line.id, { name: event.target.value })}
-                          />
-                        </Field>
-                        <Field label={t("Množství", "Quantity")} error={parsed?.problems.quantity}>
-                          <input
-                            inputMode="decimal"
-                            value={lineTexts.quantity}
-                            onChange={(event) =>
-                              updateText(line.id, "quantity", event.target.value)
-                            }
-                          />
-                        </Field>
-                        <Field label={t("MJ", "Unit")}>
-                          <input
-                            value={line.unit}
-                            onChange={(event) => updateLine(line.id, { unit: event.target.value })}
-                          />
-                        </Field>
-                        <Field
-                          label={t("Cena za MJ", "Unit price")}
-                          error={parsed?.problems.unit_price}
-                        >
-                          <input
-                            inputMode="decimal"
-                            value={lineTexts.unit_price}
-                            onChange={(event) =>
-                              updateText(line.id, "unit_price", event.target.value)
-                            }
-                          />
-                        </Field>
-                        <Field label={t("Sleva %", "Discount %")} error={parsed?.problems.discount}>
-                          <input
-                            inputMode="decimal"
-                            value={lineTexts.discount}
-                            placeholder="0"
-                            onChange={(event) =>
-                              updateText(line.id, "discount", event.target.value)
-                            }
-                          />
-                        </Field>
-                        <Field label={t("DPH", "VAT")}>
-                          <select
-                            value={line.vat_percent}
-                            onChange={(event) =>
-                              updateLine(line.id, { vat_percent: Number(event.target.value) })
-                            }
-                          >
-                            {rates.map((rate) => (
-                              <option key={rate.id} value={rate.percent}>
-                                {f.percent(rate.percent)} {rate.label.toLowerCase()}
-                              </option>
-                            ))}
-                            {rates.some((rate) => rate.percent === line.vat_percent) ? null : (
-                              <option value={line.vat_percent}>
-                                {f.percent(line.vat_percent)}
-                              </option>
-                            )}
-                          </select>
-                        </Field>
-                      </div>
-                      <div className="line-total">
-                        <span className="muted small">
-                          {t("Celkem bez DPH", "Total excl. VAT")}{" "}
-                          <strong>{f.money(amounts?.net ?? 0, form.currency)}</strong>
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+                            <span>{item.name}</span>
+                            <span className="code-link">{item.code}</span>
+                            <span className="num">
+                              {f.money(item.sale_price, settings.currency)} / {item.unit}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : query.length >= 2 ? (
+                    <p className="small muted">
+                      {t("V ceníku nic takového není.", "Nothing like that is in the price list.")}{" "}
+                      <a href={href({ page: "new-item" })}>
+                        {t("Založit položku", "Create an item")}
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
+                <Button variant="secondary" type="button" icon="plus" onClick={addFree}>
+                  {t("Řádek mimo ceník", "A line outside the price list")}
+                </Button>
               </div>
             </article>
 
@@ -538,14 +571,6 @@ export function QuoteEditPage({
                 currency={form.currency}
                 discountPercent={quoteDiscount ?? 0}
               />
-              <div className="stack">
-                <Button variant="primary" type="submit" disabled={busy || invalid}>
-                  {t("Uložit koncept", "Save the draft")}
-                </Button>
-                <Button variant="secondary" href={href({ page: "quote", id })}>
-                  {t("Zahodit úpravy", "Drop the edits")}
-                </Button>
-              </div>
             </article>
           </aside>
         </div>

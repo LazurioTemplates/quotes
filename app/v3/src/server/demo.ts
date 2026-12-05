@@ -12,9 +12,12 @@ import { serve } from "./serve.ts";
  * for the English interface); never the start of a real Module.
  */
 const locale = parseLocale(process.argv[2]) ?? "cs";
-const sample = readDataDirectory(seedDirectory(locale, "sample"));
+// `bun run dev:demo cs empty` starts from the empty start instead, as an
+// adopted Module does: the overview then shows Getting started.
+const start = process.argv[3] === "empty" ? "empty" : "sample";
+const sample = readDataDirectory(seedDirectory(locale, start));
 if (sample.issues.length > 0) {
-  console.error(`seed/${locale}/sample is not valid; run \`bun run validate:data\`.`);
+  console.error(`seed/${locale}/${start} is not valid; run \`bun run validate:data\`.`);
   process.exit(1);
 }
 

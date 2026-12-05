@@ -1,0 +1,83 @@
+{
+  "schema": "quotes.getting-started.v1",
+  "about": "The steps that make Quotes the Organization's own. The App shows them at the top of the overview until they are done (src/ui/getting-started.ts decides by the data); the agent walks the person through the same steps after an adoption (docs/adoption.md).",
+  "steps": [
+    {
+      "id": "company",
+      "page": "settings",
+      "cs": {
+        "title": "Údaje vaší firmy",
+        "text": "Název, IČO, adresa a účet, které budou na nabídce.",
+        "action": "Nastavení",
+        "prompt": "Vyplň v Cenových nabídkách údaje naší firmy na nabídku (název, IČO, DIČ, adresa, e-mail, telefon, bankovní účet) podle našeho webu a ARES. Ukaž mi je, než je uložíš."
+      },
+      "en": {
+        "title": "Your company",
+        "text": "The name, company ID, address and account a quote shows.",
+        "action": "Settings",
+        "prompt": "Fill in our company's details for quotes in Quotes (name, company ID, VAT ID, address, e-mail, phone, bank account) from our website. Show them to me before you save."
+      }
+    },
+    {
+      "id": "items",
+      "page": "import",
+      "cs": {
+        "title": "Ceník",
+        "text": "Položky a ceny z tabulky nebo od dodavatele.",
+        "action": "Import",
+        "prompt": "Nahrál jsem ceník do Souborů. Převezmi ho do ceníku Cenových nabídek a ukaž mi náhled nových a změněných položek, než je uložíš."
+      },
+      "en": {
+        "title": "Price list",
+        "text": "Items and prices from a spreadsheet or a supplier.",
+        "action": "Import",
+        "prompt": "I uploaded our price list to Files. Take it into the price list of Quotes and show me a preview of the new and changed items before you save them."
+      }
+    },
+    {
+      "id": "customers",
+      "page": "customers",
+      "cs": {
+        "title": "Zákazníci",
+        "text": "Komu posíláte nabídky, z tabulky nebo z dosavadního systému.",
+        "action": "Zákazníci",
+        "prompt": "Převezmi do Cenových nabídek naše zákazníky z exportu v Souborech a ukaž mi náhled, než je uložíš."
+      },
+      "en": {
+        "title": "Customers",
+        "text": "Who you send quotes to, from a spreadsheet or your old system.",
+        "action": "Customers",
+        "prompt": "Take our customers into Quotes from the export in Files and show me a preview before you save them."
+      }
+    },
+    {
+      "id": "quote",
+      "page": "new-quote",
+      "cs": {
+        "title": "První nabídka",
+        "text": "Z poptávky a ceníku; agent ji před odesláním zkontroluje.",
+        "action": "Nová nabídka",
+        "prompt": "Připrav v Cenových nabídkách nabídku podle téhle poptávky: … Použij náš ceník a před uložením mi ukaž položky a součty."
+      },
+      "en": {
+        "title": "First quote",
+        "text": "From an inquiry and the price list; your agent checks it before it goes out.",
+        "action": "New quote",
+        "prompt": "Prepare a quote in Quotes from this inquiry: … Use our price list and show me the lines and totals before you save."
+      }
+    },
+    {
+      "id": "mail",
+      "cs": {
+        "title": "Pošta a agent",
+        "text": "Napojte poštu v Lazuriu; agent pak připraví e-mail s nabídkou.",
+        "prompt": "Připrav koncept e-mailu s nabídkou pro zákazníka a přilož PDF. Neodesílej ho, nech ho v konceptech."
+      },
+      "en": {
+        "title": "Mail and your agent",
+        "text": "Connect your mail in Lazurio; your agent then drafts the e-mail with a quote.",
+        "prompt": "Draft the e-mail with the quote for the customer and attach the PDF. Do not send it; leave it in the drafts."
+      }
+    }
+  ]
+}

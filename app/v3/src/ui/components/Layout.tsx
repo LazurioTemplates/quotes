@@ -1,46 +1,47 @@
 import type { DraftPanelInput } from "@lazurio/repository-db";
-import { Alert, Nav } from "design-system/react";
+import type { IconName } from "design-system";
+import { Alert, Button, Nav } from "design-system/react";
 import type { ReactNode } from "react";
 import type { Localized } from "../../i18n/locale.ts";
 import { quotesBrand } from "../../instance/brand.ts";
-import { useLocale, useT } from "../i18n.tsx";
+import { countWord, useLocale, useT } from "../i18n.tsx";
 import { href, type Route } from "../routes.ts";
-import { useCanWrite, useReadOnly } from "../write.tsx";
+import { useReadOnly } from "../write.tsx";
 
-const NAV: { label: Localized; route: Route; matches: Route["page"][] }[] = [
-  { label: { cs: "Přehled", en: "Overview" }, route: { page: "overview" }, matches: ["overview"] },
+const NAV: { label: Localized; icon: IconName; route: Route; matches: Route["page"][] }[] = [
   {
-    label: { cs: "Nabídky", en: "Quotes" },
-    route: { page: "quotes", status: null },
-    matches: ["quotes", "quote", "edit-quote"],
+    label: { cs: "Přehled", en: "Overview" },
+    icon: "home-simple",
+    route: { page: "overview" },
+    matches: ["overview"],
   },
   {
-    label: { cs: "Nová nabídka", en: "New quote" },
-    route: { page: "new-quote" },
-    matches: ["new-quote"],
+    label: { cs: "Nabídky", en: "Quotes" },
+    icon: "page",
+    route: { page: "quotes", status: null },
+    matches: ["quotes", "quote", "edit-quote", "new-quote"],
   },
   {
     label: { cs: "Ceník", en: "Price list" },
+    icon: "folder",
     route: { page: "items", category: null },
-    matches: ["items", "item", "new-item"],
-  },
-  {
-    label: { cs: "Import ceníku", en: "Price list import" },
-    route: { page: "import" },
-    matches: ["import"],
+    matches: ["items", "item", "new-item", "import"],
   },
   {
     label: { cs: "Zákazníci", en: "Customers" },
+    icon: "group",
     route: { page: "customers" },
     matches: ["customers", "customer", "new-customer"],
   },
   {
     label: { cs: "Nastavení", en: "Settings" },
+    icon: "settings",
     route: { page: "settings" },
     matches: ["settings"],
   },
   {
     label: { cs: "Koncept a publikování", en: "Draft & publish" },
+    icon: "edit-pencil",
     route: { page: "draft" },
     matches: ["draft"],
   },
@@ -65,28 +66,44 @@ export function Layout({
   const t = useT();
   const locale = useLocale();
   const count = draftCount(draft);
-  const canWrite = useCanWrite();
   const readOnly = useReadOnly();
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <span className="sidebar-product">{t("Cenové nabídky", "Quotes")}</span>
-          <span className="sidebar-context">{quotesBrand.organization}</span>
-        </div>
+    <div className="shell ds-app">
+      <aside className="sidebar ds-app__side">
+        <a className="ds-app__mark" href={href({ page: "overview" })}>
+          <span className="ds-app__mark-image quotes-stone" aria-hidden="true" />
+          <span>
+            <span className="ds-app__name">{t("Cenové nabídky", "Quotes")}</span>
+            <span className="ds-app__org">{quotesBrand.organization}</span>
+          </span>
+        </a>
         <Nav
           label={t("Hlavní navigace", "Main navigation")}
-          items={NAV.filter(
-            (item) => canWrite || (item.route.page !== "new-quote" && item.route.page !== "import"),
-          ).map((item) => ({
+          items={NAV.map((item) => ({
             href: href(item.route),
             label: t.of(item.label),
+            icon: item.icon,
             current: item.matches.includes(route.page),
             ...(item.route.page === "draft" && count !== null ? { badge: String(count) } : {}),
           }))}
         />
       </aside>
-      <main className="content-area">
+      <main className="content-area ds-app__main">
+        {count !== null && route.page !== "draft" && !readOnly ? (
+          <Alert
+            inline
+            locale={locale}
+            actions={
+              <Button size="sm" href={href({ page: "draft" })}>
+                {t("Zkontrolovat a publikovat", "Review and publish")}
+              </Button>
+            }
+          >
+            <p>
+              {t.count(count, CHANGES)} {countWord(locale, count, WAITING)}
+            </p>
+          </Alert>
+        ) : null}
         {readOnly ? (
           <Alert tone="warning" live="polite" locale={locale}>
             <p>
@@ -102,3 +119,13 @@ export function Layout({
     </div>
   );
 }
+
+const CHANGES = {
+  cs: { one: "změna", few: "změny", many: "změn" },
+  en: { one: "change", other: "changes" },
+};
+
+const WAITING = {
+  cs: { one: "čeká na publikování.", few: "čekají na publikování.", many: "čeká na publikování." },
+  en: { one: "is waiting to be published.", other: "are waiting to be published." },
+};

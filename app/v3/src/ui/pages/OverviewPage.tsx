@@ -1,10 +1,12 @@
-import { Button } from "design-system/react";
+import { Band, BandStat, Button, GettingStarted, Icon } from "design-system/react";
+import type { ReactNode } from "react";
 import { calculateQuote } from "../../domain/calculate.ts";
 import { addDays, localToday } from "../../domain/common.ts";
 import { idOfQuote, isPastValidity, latestVersions, type Quote } from "../../domain/quote.ts";
 import type { AppData } from "../App.tsx";
 import { PageHeader, StatusChip } from "../components/common.tsx";
-import { useFormat, useT } from "../i18n.tsx";
+import { startSteps } from "../getting-started.ts";
+import { useFormat, useLocale, useT } from "../i18n.tsx";
 import { href } from "../routes.ts";
 import { useCanWrite } from "../write.tsx";
 
@@ -15,6 +17,7 @@ const ITEMS = {
 
 export function OverviewPage({ data, today = localToday() }: { data: AppData; today?: string }) {
   const t = useT();
+  const locale = useLocale();
   const canWrite = useCanWrite();
   const f = useFormat();
   const settings = data.settings.value;
@@ -35,141 +38,177 @@ export function OverviewPage({ data, today = localToday() }: { data: AppData; to
     (entry) => entry.value.valid_to !== undefined && entry.value.valid_to <= horizon,
   );
 
-  const row = (quote: Quote, note: string) => (
-    <a
-      key={idOfQuote(quote)}
-      className="list-row"
-      href={href({ page: "quote", id: idOfQuote(quote) })}
-    >
-      <span className="list-row-main">
-        <span className="code-link">{quote.number}</span>
-        <span className="list-row-title">{quote.title}</span>
-        <span className="muted small">
-          {quote.customer.name} · {note}
-        </span>
-      </span>
-      <StatusChip status={quote.status} />
-      <span className="num">{money(payable(quote))}</span>
-    </a>
-  );
-  const validUntil = (quote: Quote) =>
-    t(`platí do ${f.date(quote.valid_until)}`, `valid until ${f.date(quote.valid_until)}`);
+  const value = sum(waiting);
+  const meta = [
+    t.count(waiting.length, WAITING_QUOTES),
+    overdue.length > 0 ? t.count(overdue.length, PAST_VALIDITY) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const table = (quotes: readonly Quote[], note: (quote: Quote) => ReactNode, empty: string) =>
+    quotes.length === 0 ? (
+      <p className="muted small overview-table-empty">{empty}</p>
+    ) : (
+      <table className="ds-table">
+        <thead>
+          <tr>
+            <th>{t("Nabídka", "Quote")}</th>
+            <th>{t("Stav", "Status")}</th>
+            <th className="ds-table__num">{t("S DPH", "Incl. VAT")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {quotes.map((quote) => (
+            <tr key={idOfQuote(quote)}>
+              <td>
+                <a className="cell-name" href={href({ page: "quote", id: idOfQuote(quote) })}>
+                  {quote.title}
+                </a>
+                <span className="cell-sub">
+                  <span className="code-link">{quote.number}</span> · {quote.customer.name} ·{" "}
+                  {note(quote)}
+                </span>
+              </td>
+              <td>
+                <StatusChip status={quote.status} />
+              </td>
+              <td className="ds-table__num">{money(payable(quote))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
 
   return (
-    <section>
+    <section className="overview-page">
       <PageHeader
-        eyebrow={settings.supplier.name}
-        title={t("Přehled nabídek", "Quotes overview")}
-        subtitle={t(
-          "Co čeká na odpověď zákazníka, co je rozpracované a co je potřeba uzavřít.",
-          "What waits for the customer's answer, what is in progress and what needs closing.",
-        )}
+        title={t("Přehled", "Overview")}
+        subtitle={meta}
         actions={
           canWrite ? (
-            <Button variant="primary" href={href({ page: "new-quote" })}>
+            <Button variant="primary" icon="plus" href={href({ page: "new-quote" })}>
               {t("Nová nabídka", "New quote")}
             </Button>
           ) : null
         }
       />
-      <div className="stats">
-        <a className="stat" href={href({ page: "quotes", status: "draft" })}>
-          <span className="stat-value">{drafts.length}</span>
-          <span className="stat-label">{t("Rozpracované koncepty", "Drafts in progress")}</span>
-        </a>
-        <a className="stat" href={href({ page: "quotes", status: "sent" })}>
-          <span className="stat-value">{waiting.length}</span>
-          <span className="stat-label">{t("Čekají na odpověď", "Waiting for an answer")}</span>
-        </a>
-        <div className="stat">
-          <span className="stat-value">{money(sum(waiting))}</span>
-          <span className="stat-label">
-            {t("Hodnota odeslaných nabídek s DPH", "Value of the quotes sent, incl. VAT")}
-          </span>
-        </div>
-        <a className="stat" href={href({ page: "quotes", status: "accepted" })}>
-          <span className="stat-value">{accepted.length}</span>
-          <span className="stat-label">{t("Přijaté nabídky", "Accepted quotes")}</span>
-        </a>
-      </div>
+
+      <GettingStarted
+        id="quotes-start"
+        title={t("Začínáme s Cenovými nabídkami", "Getting started with Quotes")}
+        steps={startSteps(data, locale)}
+        locale={locale}
+      />
+
+      <Band label={t("Nabídky", "Quotes")}>
+        <BandStat
+          lead
+          label={t("Čeká na odpověď zákazníka", "Waiting for the customer")}
+          value={money(value)}
+          sub={t.count(waiting.length, QUOTES)}
+        />
+        <BandStat
+          tile
+          label={t("Rozpracované koncepty", "Drafts in progress")}
+          value={money(sum(drafts))}
+          sub={t.count(drafts.length, QUOTES)}
+        />
+        <BandStat
+          tile
+          label={t("Přijaté", "Accepted")}
+          value={money(sum(accepted))}
+          sub={t.count(accepted.length, QUOTES)}
+        />
+      </Band>
 
       {overdue.length > 0 ? (
-        <article className="ds-card panel-warning">
-          <h2>{t("Po platnosti", "Past their validity")}</h2>
-          <p className="muted">
-            {t(
-              "Zákazník se do konce platnosti neozval. Otevřete nabídku a označte ji jako propadlou, nebo z ní vytvořte novou verzi.",
-              "The customer did not answer before the quote expired. Open it and mark it as expired, or create a new version of it.",
-            )}
-          </p>
-          <div className="list">
-            {overdue.map((quote) =>
-              row(
-                quote,
-                t(
-                  `platila do ${f.date(quote.valid_until)}`,
-                  `was valid until ${f.date(quote.valid_until)}`,
-                ),
+        <section className="ds-table-wrap overview-table">
+          <h2 className="overview-table-title">
+            {t("Po platnosti", "Past their validity")} <span>{overdue.length}</span>
+          </h2>
+          {table(
+            overdue,
+            (quote) =>
+              t(
+                `platila do ${f.date(quote.valid_until)}`,
+                `was valid until ${f.date(quote.valid_until)}`,
               ),
-            )}
-          </div>
-        </article>
+            "",
+          )}
+        </section>
       ) : null}
 
-      <div className="two-columns">
-        <article className="ds-card">
-          <h2>{t("Čekají na odpověď", "Waiting for an answer")}</h2>
-          {waiting.length === 0 ? (
-            <p className="muted">
-              {t("Žádná odeslaná nabídka nečeká.", "No quote that went out is waiting.")}
-            </p>
-          ) : (
-            <div className="list">{waiting.map((quote) => row(quote, validUntil(quote)))}</div>
+      <div className="overview-tables">
+        <section className="ds-table-wrap overview-table">
+          <h2 className="overview-table-title">
+            {t("Čekají na odpověď", "Waiting for an answer")} <span>{waiting.length}</span>
+          </h2>
+          {table(
+            waiting,
+            (quote) =>
+              t(
+                `platí do ${f.date(quote.valid_until)}`,
+                `valid until ${f.date(quote.valid_until)}`,
+              ),
+            t("Žádná odeslaná nabídka nečeká.", "No quote that went out is waiting."),
           )}
-        </article>
-        <article className="ds-card">
-          <h2>{t("Rozpracované koncepty", "Drafts in progress")}</h2>
-          {drafts.length === 0 ? (
-            <p className="muted">{t("Žádný koncept.", "No draft.")}</p>
-          ) : (
-            <div className="list">
-              {drafts.map((quote) =>
-                row(
-                  quote,
-                  t(`upraveno ${f.date(quote.updated_at)}`, `edited ${f.date(quote.updated_at)}`),
-                ),
-              )}
-            </div>
+        </section>
+        <section className="ds-table-wrap overview-table">
+          <h2 className="overview-table-title">
+            {t("Rozpracované koncepty", "Drafts in progress")} <span>{drafts.length}</span>
+          </h2>
+          {table(
+            drafts,
+            (quote) =>
+              t(`upraveno ${f.date(quote.updated_at)}`, `edited ${f.date(quote.updated_at)}`),
+            t("Žádný koncept.", "No draft."),
           )}
-        </article>
+        </section>
       </div>
 
-      <article className="ds-card">
-        <h2>{t("Ceník", "Price list")}</h2>
-        <p>
-          {t.count(active.length, ITEMS)}
-          {t(", kategorie: ", ", categories: ")}
-          {data.categories.length}.{" "}
-          {expiring.length > 0
-            ? t(
-                `Cena, která do měsíce končí nebo už skončila: ${t.count(expiring.length, ITEMS)}.`,
-                `A price that ends within a month or has ended: ${t.count(expiring.length, ITEMS)}.`,
-              )
-            : t("Žádná cena v příštím měsíci nekončí.", "No price ends in the next month.")}{" "}
-          <a href={href({ page: "items", category: null })}>
+      <section className="ds-card overview-pricebook">
+        <div className="ds-section-head">
+          <h2 className="ds-section-head__title">{t("Ceník", "Price list")}</h2>
+          <a className="section-link" href={href({ page: "items", category: null })}>
             {t("Otevřít ceník", "Open the price list")}
+            <Icon name="arrow-right" size="sm" />
           </a>
-          {canWrite ? (
-            <>
-              {" "}
-              ·{" "}
-              <a href={href({ page: "import" })}>
-                {t("Načíst ceník dodavatele", "Import a supplier's price list")}
-              </a>
-            </>
-          ) : null}
+        </div>
+        <p className="muted">
+          {t.count(active.length, ITEMS)} · {t.count(data.categories.length, CATEGORIES)}
+          {expiring.length > 0
+            ? ` · ${t(
+                `cena končí u ${t.count(expiring.length, ITEMS)}`,
+                `a price ends for ${t.count(expiring.length, ITEMS)}`,
+              )}`
+            : ""}
         </p>
-      </article>
+      </section>
     </section>
   );
 }
+
+const QUOTES = {
+  cs: { one: "nabídka", few: "nabídky", many: "nabídek" },
+  en: { one: "quote", other: "quotes" },
+};
+
+const WAITING_QUOTES = {
+  cs: {
+    one: "nabídka čeká na odpověď",
+    few: "nabídky čekají na odpověď",
+    many: "nabídek čeká na odpověď",
+  },
+  en: { one: "quote waiting for an answer", other: "quotes waiting for an answer" },
+};
+
+const PAST_VALIDITY = {
+  cs: { one: "po platnosti", few: "po platnosti", many: "po platnosti" },
+  en: { one: "past its validity", other: "past their validity" },
+};
+
+const CATEGORIES = {
+  cs: { one: "kategorie", few: "kategorie", many: "kategorií" },
+  en: { one: "category", other: "categories" },
+};

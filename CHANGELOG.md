@@ -2,6 +2,57 @@
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-04
+
+0.5.0 gives Quotes Lazurio's own App look from the design system 3.1.0 and
+guides people through making it their own. The data does not change: an
+Organization on 0.4.0 takes the release as a merge, without a migration.
+
+### For whoever uses it
+
+- **The frame of Lazurio.** A grey column with the module's stone, the App's
+  name and the Organization, a navigation with icons (New quote is the
+  page's action, the supplier import sits under the price list), and a page
+  head of a title, a line of state and one action. Buttons and fields are
+  rounded rectangles with a hairline ring; the dark theme is Grafit.
+- **Getting started** at the top of the overview: your company, price list,
+  customers, the first quote, mail with your agent. Each step ticks itself
+  off by the data, opens its page and copies a sentence for your agent.
+- **The overview** shows what waits for the customer in the deep band with
+  the drafts and the accepted quotes, and the quotes past their validity,
+  waiting and in progress as tables.
+- **The list of quotes** shows how much money is in each state (tiles that
+  filter the list), searches customers, subjects and numbers, and leads each
+  row with the customer and the subject; the validity says what happens
+  ("ended 11 Nov").
+- **A quote** is the document the customer gets, beside its state: the steps
+  draft, sent, accepted, one leading action for the state (send, the
+  customer's answer, or a new version once it expired), the e-mail for the
+  customer with a sentence for your agent, the margin only for you and the
+  versions.
+- **Editing a quote**: the lines are one table (item, quantity, unit, unit
+  price, discount, VAT, total) with the price list search under it; save and
+  drop sit in the page head, the totals beside the table.
+- **Lists** filter by chips; a quote's state is its colour, icon and word
+  without a fill. Shorter lines under the titles; no label in capitals.
+- **The module's stone** is the price list's, so Quotes and Deals do not look
+  alike in Apps.
+- **Changes waiting to be published** are a blue bar above every page.
+- **The quote document** keeps its look; its small labels (the parties, the
+  columns, the sections) are no longer set in capitals, and the totals stand
+  under the VAT table instead of beside it, where they could overlap.
+
+### For whoever takes it
+
+- The design system moves from `#v2.0.0` to `#v3.1.0`. An Organization on
+  its own design system takes its release 3.1.0 (or later) first.
+- The steps live in `docs/getting-started.json`; `docs/adoption.md`
+  ("Getting started with the person") has the agent walk the person through
+  them and invent nothing.
+- `src/ui/stone.png` is the module's stone, a Lazurio brand asset outside the
+  MIT License (`NOTICE.md`).
+- `bun run dev:demo cs empty` starts the demo from the empty start.
+
 ## 0.4.0 — 2026-11-30
 
 ### For whoever runs it

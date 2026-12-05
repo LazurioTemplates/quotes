@@ -24,10 +24,7 @@ export function CustomerListPage({ data }: { data: AppData }) {
     <section>
       <PageHeader
         title={t("Zákazníci", "Customers")}
-        subtitle={t(
-          "Kontakty, kterým posíláte nabídky. Nabídka si údaje zákazníka zkopíruje, dokud je koncept.",
-          "The contacts you send quotes to. A quote copies the customer's details while it is a draft.",
-        )}
+        subtitle={t("Komu posíláte nabídky", "Who you send quotes to")}
         actions={
           canWrite ? (
             <Button variant="primary" href={href({ page: "new-customer" })}>

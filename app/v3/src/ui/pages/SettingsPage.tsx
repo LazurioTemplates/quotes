@@ -116,8 +116,8 @@ export function SettingsPage({
       <PageHeader
         title={t("Nastavení nabídek", "Quote settings")}
         subtitle={t(
-          "Údaje Organizace na nabídce, sazby DPH, číslování a texty. Změna se uloží jako koncept; odeslaných nabídek se netýká.",
-          "The Organization's details on a quote, VAT rates, numbering and texts. A change is saved as a draft; quotes that went out stay as they are.",
+          "Změna se uloží jako koncept; odeslaných nabídek se netýká",
+          "A change is saved as a draft; quotes that went out stay as they are",
         )}
       />
       <form className="form form-wide" onSubmit={save}>

@@ -167,8 +167,8 @@ export function ImportPage({
       <PageHeader
         title={t("Import ceníku dodavatele", "Import a supplier's price list")}
         subtitle={t(
-          "Načtěte ceník dodavatele jako CSV (třeba export z Excelu). Než se cokoli uloží, uvidíte každou změnu a vyberete, které řádky převzít. Uložené změny jsou koncept, který pak publikujete.",
-          "Load a supplier's price list as CSV (an Excel export, say). Before anything is saved you see every change and choose the rows to take. Saved changes are a draft you then publish.",
+          "Ceník dodavatele jako CSV; před uložením uvidíte každou změnu",
+          "A supplier's price list as CSV; you see every change before it is saved",
         )}
       />
       <ErrorNotice error={error} />
