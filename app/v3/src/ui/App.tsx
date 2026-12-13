@@ -149,7 +149,8 @@ export function App() {
  * afresh with its fields filled from it.
  */
 export function detailKey(id: string, revision: string | undefined, canWrite: boolean): string {
-  return canWrite ? id : `${id}@${revision ?? ""}`;
+  // An absent record has no form yet. A real item code may itself be "new".
+  return canWrite && revision !== undefined ? `edit:${id}` : `${id}@${revision ?? ""}`;
 }
 
 function Page({
