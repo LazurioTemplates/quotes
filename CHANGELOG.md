@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Editing nested fields in a record returned by the in-memory store no longer
+  changes the original without a save. The data repository validator now checks
+  that each record belongs under its file id, including the single settings file.
+
 - An open item or customer form keeps the revision it started from when data
   refreshes. If someone else saves first, the save is refused and the edits
   stay in the form.

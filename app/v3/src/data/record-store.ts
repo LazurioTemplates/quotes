@@ -70,7 +70,7 @@ const LABELS: Record<CollectionName, Localized> = {
 };
 
 const stored = <T>(entry: Entry<T>): Stored<T> => ({
-  value: entry.value,
+  value: structuredClone(entry.value),
   revision: entry.revision,
 });
 

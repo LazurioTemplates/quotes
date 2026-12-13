@@ -40,7 +40,8 @@ export function createMemoryStore(seed: Partial<DataSet>): QuotesStore {
   const published = new Map<Key, unknown>();
   const add = <C extends CollectionName>(collection: C, values: readonly unknown[]) => {
     for (const value of values) {
-      published.set(recordKey(collection, recordId(collection, value as never)), value);
+      const key = recordKey(collection, recordId(collection, value as never));
+      published.set(key, structuredClone(value));
     }
   };
   if (seed.settings) add("settings", [seed.settings]);
@@ -77,7 +78,8 @@ export function createMemoryStore(seed: Partial<DataSet>): QuotesStore {
 
   // `value` carries this write's new `revision` and `updatedAt`.
   const put: Put = (collection, id, value) => {
-    draft.set(recordKey(collection, id), value);
+    // The caller receives the saved value and may edit its nested fields again.
+    draft.set(recordKey(collection, id), structuredClone(value));
     return revisionOf(value);
   };
 

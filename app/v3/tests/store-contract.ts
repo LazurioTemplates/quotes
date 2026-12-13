@@ -65,6 +65,35 @@ export function storeContract(
       expect(await state()).toEqual(before);
     });
 
+    test("editing nested values from a read-only view leaves no change or draft", async () => {
+      const view = readOnly(store);
+      const before = structuredClone(await store.settings());
+      const draft = await store.draft();
+      const catalog = await view.readCatalog();
+      catalog.settings.value.supplier.name = "Edited outside the store";
+      const after = await store.draft();
+      expect({
+        settings: await store.settings(),
+        draft: after.revision,
+        records: after.records ?? [],
+      }).toEqual({ settings: before, draft: draft.revision, records: [] });
+    });
+
+    test("a returned quote and its lines are detached from the saved draft", async () => {
+      const input = newQuote();
+      const saved = await store.saveQuote(input, null);
+      const before = structuredClone(saved);
+      const draft = await store.draft();
+      input.customer.name = "Changed input";
+      saved.value.lines.length = 0;
+      const id = "NAB-2026-0006-v1";
+      expect(await store.getQuote(id)).toEqual(before);
+      const copy = await store.saveQuote(before.value, before.revision);
+      copy.value.customer.name = "Changed result of a no-op save";
+      expect(await store.getQuote(id)).toEqual(before);
+      expect((await store.draft()).revision).toBe(draft.revision);
+    });
+
     test("reads the settings, categories, items, customers and quotes in order", async () => {
       expect(await store.available()).toEqual({ ok: true });
       expect((await store.settings()).value.quote_number_format).toBe("NAB-{YYYY}-{NNNN}");
