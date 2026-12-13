@@ -132,6 +132,20 @@ function entries(root: string, directory: string): string[] {
   });
 }
 
+// Keep this standalone validator in step with the App's recordId.
+function recordId(collection: string, record: Record<string, unknown>): unknown {
+  switch (collection) {
+    case "settings":
+      return "settings";
+    case "items":
+      return record.code;
+    case "quotes":
+      return `${record.number}-v${record.version}`;
+    default:
+      return record.id;
+  }
+}
+
 export function validateRepository(root: string): string[] {
   const errors: string[] = [];
   for (const collection of entries(root, "data")) {
@@ -162,10 +176,17 @@ export function validateRepository(root: string): string[] {
         errors.push(`${file}: not valid YAML (${error instanceof Error ? error.message : error})`);
         continue;
       }
-      errors.push(...check(schema, document).map((error) => `${file} ${error}`));
+      const issues = check(schema, document);
+      errors.push(...issues.map((error) => `${file} ${error}`));
       const id = decodeURIComponent(name.slice(0, -".yaml".length));
       if ((document as { id?: unknown } | null)?.id !== id) {
         errors.push(`${file}: the id must be the file name, ${JSON.stringify(id)}`);
+      } else if (issues.length === 0) {
+        const { record } = document as { record: Record<string, unknown> };
+        const expected = recordId(collection, record);
+        if (id !== expected || (collection === "settings" && name !== "settings.yaml")) {
+          errors.push(`${file}: the record belongs under the id ${expected}`);
+        }
       }
     }
   }

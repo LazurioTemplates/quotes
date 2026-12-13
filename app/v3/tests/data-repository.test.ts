@@ -75,6 +75,41 @@ describe("data repository template", () => {
     );
   });
 
+  test("the validator checks each record id even when envelope and file match", () => {
+    const fixture = createFixtureRepo();
+    try {
+      const data = sampleData();
+      const cases = [
+        ["items", "OTHER", newItem()],
+        ["categories", "other", data.categories[0]],
+        ["customers", "C-9999", data.customers[0]],
+        ["quotes", "NAB-2026-0006-v2", newQuote()],
+        ["quotes", "OTHER-v1", newQuote()],
+        ["settings", "other", data.settings],
+        ["settings", "%73ettings", data.settings],
+      ] as const;
+      for (const [collection, id, record] of cases) {
+        const document = {
+          schemaVersion: collections[collection].schemaVersion,
+          id: decodeURIComponent(id),
+          record,
+        };
+        expect(check(schema(`${collection}.schema.json`), document)).toEqual([]);
+        writeFileSync(
+          join(fixture.mountRoot, "data", collection, `${id}.yaml`),
+          JSON.stringify(document),
+        );
+      }
+      const errors = validateRepository(fixture.mountRoot);
+      expect(errors).toHaveLength(cases.length);
+      for (const [collection, id] of cases) {
+        expect(errors.some((error) => error.includes(join(collection, `${id}.yaml`)))).toBe(true);
+      }
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
   test("the validator passes every start in both languages and refuses a broken record", () => {
     const fixtures = (["cs", "en"] as const).flatMap((locale) =>
       (["empty", "sample"] as const).map((start) => createFixtureRepo({ locale, start })),
