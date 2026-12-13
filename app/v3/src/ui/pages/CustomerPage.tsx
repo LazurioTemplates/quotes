@@ -40,7 +40,10 @@ export function CustomerPage({
   const t = useT();
   const canWrite = useCanWrite();
   const f = useFormat();
-  const stored = id ? data.customers.find((entry) => entry.value.id === id) : undefined;
+  // The fields and their base revision must survive a background refresh together.
+  const [stored, setStored] = useState(() =>
+    id ? data.customers.find((entry) => entry.value.id === id) : undefined,
+  );
   const [form, setForm] = useState<Partial<Customer>>(() =>
     stored ? { ...stored.value } : { country: t("Česká republika", "Czech Republic") },
   );
@@ -62,6 +65,8 @@ export function CustomerPage({
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (!canWrite || busy) return;
+    const editor = event.currentTarget;
     setBusy(true);
     setError(null);
     const record = Object.fromEntries(
@@ -71,8 +76,12 @@ export function CustomerPage({
       const saved = stored
         ? await api.saveCustomer({ ...record, id: stored.value.id }, stored.revision)
         : await api.createCustomer(record);
+      if (stored) {
+        setStored(saved);
+        setForm(saved.value);
+      }
       await onChanged();
-      navigate({ page: "customer", id: saved.value.id });
+      if (!stored && editor.isConnected) navigate({ page: "customer", id: saved.value.id });
     } catch (caught) {
       setError(caught);
     } finally {
@@ -97,7 +106,7 @@ export function CustomerPage({
       />
       <div className="detail-grid">
         <form className="form" onSubmit={save}>
-          <fieldset className="form-fieldset" disabled={!canWrite}>
+          <fieldset className="form-fieldset" disabled={!canWrite || busy}>
             <ErrorNotice error={error} />
             <article className="ds-card">
               <div className="form-grid">

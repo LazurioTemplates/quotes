@@ -328,6 +328,14 @@ describe("an open record's detail on a read-only copy", () => {
     expect(detailKey("C-0001", "r1", true)).toBe(detailKey("C-0001", "r2", true));
   });
 
+  test("a writer starts a new form when the record arrives, changes identity or loses write access", () => {
+    const key = detailKey("new", "r1", true);
+    expect(key).not.toBe("new");
+    expect(key).not.toBe(detailKey("new", undefined, true));
+    expect(key).not.toBe(detailKey("other", "r1", true));
+    expect(key).not.toBe(detailKey("new", "r1", false));
+  });
+
   test("opened afresh, its fields show the record as it is now", () => {
     const data = appData("en");
     const [first, ...rest] = data.items;

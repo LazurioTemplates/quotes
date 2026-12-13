@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- An open item or customer form keeps the revision it started from when data
+  refreshes. If someone else saves first, the save is refused and the edits
+  stay in the form.
+
 ## 0.5.0 — 2026-12-04
 
 0.5.0 gives Quotes Lazurio's own App look from the design system 3.1.0 and

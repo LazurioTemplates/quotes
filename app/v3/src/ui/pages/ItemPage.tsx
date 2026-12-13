@@ -25,7 +25,10 @@ export function ItemPage({
   const canWrite = useCanWrite();
   const f = useFormat();
   const settings = data.settings.value;
-  const stored = code ? data.items.find((entry) => entry.value.code === code) : undefined;
+  // The fields and their base revision must survive a background refresh together.
+  const [stored, setStored] = useState(() =>
+    code ? data.items.find((entry) => entry.value.code === code) : undefined,
+  );
   const blank: Item = {
     code: "",
     name: "",
@@ -72,6 +75,8 @@ export function ItemPage({
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (!canWrite || busy) return;
+    const editor = event.currentTarget;
     if (invalid || sale === null || purchase === null) return;
     setBusy(true);
     setError(null);
@@ -86,8 +91,12 @@ export function ItemPage({
       const saved = stored
         ? await api.saveItem(record, stored.revision, optional(note))
         : await api.createItem(record);
+      if (stored) {
+        setStored(saved);
+        setForm(saved.value);
+      }
       await onChanged();
-      navigate({ page: "item", code: saved.value.code });
+      if (!stored && editor.isConnected) navigate({ page: "item", code: saved.value.code });
       setNote("");
     } catch (caught) {
       setError(caught);
@@ -120,7 +129,7 @@ export function ItemPage({
       />
       <div className="detail-grid">
         <form className="form" onSubmit={save}>
-          <fieldset className="form-fieldset" disabled={!canWrite}>
+          <fieldset className="form-fieldset" disabled={!canWrite || busy}>
             <ErrorNotice error={error} />
             <article className="ds-card">
               <div className="form-row">
