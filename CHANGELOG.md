@@ -2,25 +2,31 @@
 
 ## Unreleased
 
-- Editing nested fields in a record returned by the in-memory store no longer
-  changes the original without a save. The data repository validator now checks
-  that each record belongs under its file id, including the single settings file.
+## 0.5.1 — 2026-12-30
+
+### For whoever uses it
 
 - An open item or customer form keeps the revision it started from when data
   refreshes. If someone else saves first, the save is refused and the edits
   stay in the form.
 
+### For whoever runs it
+
+- Editing nested fields in a record returned by the in-memory store no longer
+  changes the original without a save. The data repository validator now checks
+  that each record belongs under its file id, including the single settings file.
 - Bun 1.5.0 instead of 1.4.4, which has a published advisory rated high
   (GHSA-p268-p2w7-qr8x, fixed in 1.4.5). The version stands only in
-  `app/v3/package.json`; the CI reads it from there. The App does not change.
+  `app/v3/package.json`; the CI reads it from there.
 - The CI runs on Linux only. `.github/workflows/windows-portability.yml` is
   gone, and so is the test that every path checks out on Windows. An
   Organization that wants its App checked on Windows keeps that workflow as
   its own.
-- **The data repository** takes two files of `templates/data-repo/` with this
-  release: the new `package.json`, which names Bun 1.5.0 and nothing else, and
-  `.github/workflows/validate.yml`, which reads the version from it. Take them
-  together: the workflow fails without `package.json`.
+- **The data repository** takes three files of `templates/data-repo/` with this
+  release: the new `package.json`, which names Bun 1.5.0 and nothing else,
+  `.github/workflows/validate.yml`, which reads the version from it, and
+  `scripts/validate.ts` with the check above. Take them together: the workflow
+  fails without `package.json`.
 
 ## 0.5.0 — 2026-12-04
 
