@@ -50,7 +50,7 @@ Do all of this live, before showing a plan.
      its `<slug>-data` repository. Never overwrite or merge into it.
 4. **Compatibility.** The Organization's Environments run a LazurioPlatform
    release that knows `start_script` and `build_output` (v0.1.11 or newer);
-   Bun 1.4.4 is fetched by Lazurio when missing.
+   Lazurio provides Bun.
 5. **Teams the command accepts.** `lazurio module create` takes a Team only
    when the root's `lazurio.organization.json` declares it (`teams[].slug`,
    otherwise `unknown_team`), GitHub has a Team under the slug its
@@ -242,7 +242,8 @@ Push the branch and open a pull request in the Module. Do not merge it.
 In a worktree of `<Org>/<slug>-data`, on a branch from `v3`:
 
 - copy `templates/data-repo/` of the release: `schemas/`, `scripts/`,
-  `.github/`, `.gitignore`, `README.md` and `AGENTS.md`;
+  `.github/`, `package.json` (the Bun its CI uses), `.gitignore`, `README.md`
+  and `AGENTS.md`;
 - in `repository-db.yaml` keep `app` and `data_repo` as `lazurio module
   create` wrote them and take `schema`, `layout`, `generated_manifest` and
   `validate` from the template;

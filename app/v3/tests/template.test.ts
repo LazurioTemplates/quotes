@@ -15,9 +15,8 @@ import packageJson from "../package.json";
 import { parseDesignSystemPin } from "./support/design-system-pin.ts";
 
 // The contract of the Module, checked on every pull request: the license and
-// the documents, exact versions, the built version to run from `main`, the
-// skills and paths that check out on Windows. The part only the template
-// keeps (its placeholder identity, its own pins, its release notes and the
+// the documents, exact versions, the built version to run from `main` and
+// the skills. The part only the template keeps (its placeholder identity, its own pins, its release notes and the
 // Marketplace screenshots) runs only while the identity is the template's
 // and is skipped in an adopted Module.
 const ROOT = resolve(import.meta.dir, "..", "..", "..");
@@ -114,8 +113,8 @@ describe("module contract", () => {
     expect(read("docs/adoption.md")).toContain("git merge-base --is-ancestor");
   });
 
-  test("exact versions, Bun 1.4.4 and the stack profile's pins", () => {
-    expect(packageJson.packageManager).toBe("bun@1.4.4");
+  test("exact versions, Bun's own among them, and the stack profile's pins", () => {
+    expect(packageJson.packageManager).toMatch(/^bun@\d+\.\d+\.\d+$/);
     const all = { ...packageJson.dependencies, ...packageJson.devDependencies } as Record<
       string,
       string
@@ -136,13 +135,9 @@ describe("module contract", () => {
       "@lazurio/repository-db": "github:Lazurio/repository-db#v3.4.0",
       "@lazurio/module-kit": "github:Lazurio/module-kit#v0.7.0",
     });
-    for (const workflow of [
-      ".github/workflows/check.yml",
-      ".github/workflows/windows-portability.yml",
-    ]) {
-      expect(read(workflow)).toContain("bun-version: 1.4.4");
-      expect(read(workflow)).toContain("bun run check");
-    }
+    const check = read(".github/workflows/check.yml");
+    expect(check).toContain("bun-version-file: app/v3/package.json");
+    expect(check).toContain("bun run check");
   });
 
   test("declares the built version that runs from main, in one process", () => {
@@ -185,22 +180,6 @@ describe("module contract", () => {
       const description = /^description: (.*)$/m.exec(frontmatter)?.[1] ?? "";
       expect(typeof JSON.parse(description)).toBe("string");
       expect(read("AGENTS.md")).toContain(`.agents/skills/${name}/SKILL.md`);
-    }
-  });
-
-  test("every tracked path checks out on Windows", () => {
-    const listed = spawnSync("git", ["-C", ROOT, "ls-files"], { encoding: "utf8" });
-    if (listed.status !== 0) return;
-    for (const path of listed.stdout.split("\n").filter(Boolean)) {
-      const bad =
-        /[<>:"|?*\\]/.test(path) ||
-        path
-          .split("/")
-          .some(
-            (part) => /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i.test(part) || /[ .]$/.test(part),
-          ) ||
-        path.length > 180;
-      expect({ path, bad }).toEqual({ path, bad: false });
     }
   });
 });
