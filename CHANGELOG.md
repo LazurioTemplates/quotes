@@ -10,6 +10,18 @@
   refreshes. If someone else saves first, the save is refused and the edits
   stay in the form.
 
+- Bun 1.5.0 instead of 1.4.4, which has a published advisory rated high
+  (GHSA-p268-p2w7-qr8x, fixed in 1.4.5). The version stands only in
+  `app/v3/package.json`; the CI reads it from there. The App does not change.
+- The CI runs on Linux only. `.github/workflows/windows-portability.yml` is
+  gone, and so is the test that every path checks out on Windows. An
+  Organization that wants its App checked on Windows keeps that workflow as
+  its own.
+- **The data repository** takes two files of `templates/data-repo/` with this
+  release: the new `package.json`, which names Bun 1.5.0 and nothing else, and
+  `.github/workflows/validate.yml`, which reads the version from it. Take them
+  together: the workflow fails without `package.json`.
+
 ## 0.5.0 — 2026-12-04
 
 0.5.0 gives Quotes Lazurio's own App look from the design system 3.1.0 and
